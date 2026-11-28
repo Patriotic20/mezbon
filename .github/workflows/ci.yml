@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mezbon
+          POSTGRES_PASSWORD: mezbon
+          POSTGRES_DB: mezbon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mezbon -d mezbon_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Only needed so `prisma generate` can load its config; the e2e tests set their own.
+      DATABASE_URL: postgresql://mezbon:mezbon@localhost:5432/mezbon_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @mezbon/shared
+      - run: npm run db:generate -w api
+      - run: npm run typecheck -w @mezbon/shared
+      - run: npm run typecheck -w api
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e -w api
+      - run: npm run build -w web

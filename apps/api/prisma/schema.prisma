@@ -1,0 +1,308 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  GUEST
+  HOST
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum LanguageLevel {
+  BASIC
+  CONVERSATIONAL
+  FLUENT
+  NATIVE
+}
+
+enum VerificationStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ExpenseMode {
+  WALK_ONLY
+  ALL_INCLUSIVE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  PAID_OUT
+  /// A complaint is open: no money moves until an admin decides.
+  DISPUTED
+  /// A complaint was decided in the guest's favour.
+  REFUNDED
+  DECLINED
+  EXPIRED
+  CANCELLED_BY_GUEST
+  CANCELLED_BY_HOST
+  NO_SHOW_GUEST
+}
+
+enum PaymentStatus {
+  HELD
+  CAPTURED
+  RELEASED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PayoutStatus {
+  SCHEDULED
+  SENT
+  /// A complaint arrived before the money was sent.
+  CANCELLED
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+/// Guests, hosts and admins share this table; hosts also have a HostProfile.
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  role            Role
+  firstName       String
+  lastName        String?
+  patronymic      String?
+  phone           String?
+  phoneVerifiedAt DateTime?
+  photoUrl        String?
+  birthYear       Int?
+  gender          Gender
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  languages      UserLanguage[]
+  hostProfile    HostProfile?
+  phoneCodes     PhoneCode[]
+  guestBookings  Booking[]      @relation("guestBookings")
+  hostBookings   Booking[]      @relation("hostBookings")
+  messages       Message[]
+  notifications  Notification[]
+  reviewsWritten Review[]       @relation("reviewsWritten")
+  reviewsGot     Review[]       @relation("reviewsGot")
+  complaints     Complaint[]
+  payouts        Payout[]
+}
+
+model UserLanguage {
+  userId String
+  code   String
+  level  LanguageLevel
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
+  @@index([code])
+}
+
+model PhoneCode {
+  id        String   @id @default(cuid())
+  userId    String
+  phone     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model HostProfile {
+  userId               String             @id
+  bio                  String
+  interests            String[]
+  /// City slug from @mezbon/shared CITIES.
+  city                 String
+  instagram            String?
+  telegram             String?
+  whatsapp             String?
+  verificationStatus   VerificationStatus @default(DRAFT)
+  rejectionReason      String?
+  ratingAvg            Float              @default(0)
+  ratingCount          Int                @default(0)
+  /// Requests answered, and the minutes it took in total: the average is the response speed.
+  responseCount        Int                @default(0)
+  responseTotalMinutes Int                @default(0)
+  /// Confirmed tours the host cancelled or lost a complaint over. Each counts as a 1-star rating.
+  cancellationCount    Int                @default(0)
+  /// "Active now" is on while this is in the future.
+  activeNowUntil       DateTime?
+  /// Token from the payment provider. The card number itself is never stored.
+  payoutCardToken      String?
+  payoutCardLast4      String?
+  priceModifierPct     Int                @default(0)
+  expenseMode          ExpenseMode        @default(WALK_ONLY)
+  extrasPerPersonCents Int                @default(0)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([verificationStatus, city])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  guestId       String
+  hostId        String
+  startAt       DateTime
+  endAt         DateTime
+  /// Calendar date of the start in Tashkent (YYYY-MM-DD), for the "3 requests per date" rule.
+  tourDate      String
+  durationHours Int
+  adults        Int
+  children      Int           @default(0)
+  infants       Int           @default(0)
+  meetingPoint  String
+  note          String?
+  expenseMode   ExpenseMode
+
+  // Price snapshot, taken when the request was sent. Money is in US cents.
+  baseCents        Int
+  seasonPct        Int
+  hostModifierPct  Int
+  tourCents        Int
+  extrasCents      Int
+  totalCents       Int
+  platformFeeCents Int
+  hostShareCents   Int
+  uzsPerUsd        Int
+  totalUzs         Int
+
+  status       BookingStatus @default(PENDING)
+  respondBy    DateTime
+  respondedAt  DateTime?
+  confirmedAt  DateTime?
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?
+
+  // How the money was finally divided; set when the booking is settled.
+  /// SettlementKind from @mezbon/shared.
+  settlementKind      String?
+  refundCents         Int?
+  hostEarnedCents     Int?
+  platformEarnedCents Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  guest      User        @relation("guestBookings", fields: [guestId], references: [id])
+  host       User        @relation("hostBookings", fields: [hostId], references: [id])
+  payment    Payment?
+  payout     Payout?
+  messages   Message[]
+  review     Review?
+  complaints Complaint[]
+
+  @@index([guestId, tourDate, status])
+  @@index([hostId, status])
+  @@index([status, respondBy])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String        @unique
+  provider      String
+  providerRef   String
+  status        PaymentStatus
+  amountCents   Int
+  amountUzs     Int
+  refundedCents Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  booking       Booking       @relation(fields: [bookingId], references: [id])
+}
+
+model Payout {
+  id          String       @id @default(cuid())
+  bookingId   String       @unique
+  hostId      String
+  amountCents Int
+  status      PayoutStatus @default(SCHEDULED)
+  scheduledAt DateTime
+  sentAt      DateTime?
+  providerRef String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  booking     Booking      @relation(fields: [bookingId], references: [id])
+  host        User         @relation(fields: [hostId], references: [id])
+
+  @@index([status, scheduledAt])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  bookingId String
+  senderId  String
+  text      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender    User      @relation(fields: [senderId], references: [id])
+
+  @@index([bookingId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  authorId  String
+  hostId    String
+  rating    Int
+  text      String?
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  author    User     @relation("reviewsWritten", fields: [authorId], references: [id])
+  host      User     @relation("reviewsGot", fields: [hostId], references: [id])
+
+  @@index([hostId, createdAt])
+}
+
+model Complaint {
+  id         String          @id @default(cuid())
+  bookingId  String
+  authorId   String
+  text       String
+  status     ComplaintStatus @default(OPEN)
+  resolution String?
+  resolvedAt DateTime?
+  createdAt  DateTime        @default(now())
+  booking    Booking         @relation(fields: [bookingId], references: [id])
+  author     User            @relation(fields: [authorId], references: [id])
+
+  @@index([status, createdAt])
+}

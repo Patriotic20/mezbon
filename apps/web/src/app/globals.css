@@ -1,0 +1,343 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* There is no dark theme yet. This keeps the `dark:` classes inside shadcn
+   components tied to a `.dark` class nobody sets, instead of the visitor's OS setting. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Meezbon.uz design system, palette "Feruza" (60 / 30 / 10), by the team's designer:
+    60  surface  #F2F6F7  light surfaces: pages, cards, forms, dashboards
+    30  brand    #0C5468  Samarkand turquoise: nav, hero, footer, dark bands
+    10  sun      #F2A93B  saffron: primary action, active state, badges
+    ink          #0D1B2A  headings and body; #4A5A68 for secondary text
+  Saffron is never text on a light surface (1.8:1) and never carries white text:
+  on saffron the text is ink.
+  Type: Inter Tight (display + UI), Source Serif 4 italic for single emphasised phrases.
+*/
+@theme {
+  --color-surface: #f2f6f7;
+  --color-ink: #0d1b2a;
+  --color-line: #d9e3e6;
+  --color-sun: #f2a93b;
+  --color-sun-deep: #e0952a;
+
+  /* `brand` is the turquoise; the numbered steps are tints and shades around it. */
+  --color-brand: #0c5468;
+  --color-brand-deep: #0a4556;
+  --color-brand-light: #9fd3da;
+  --color-brand-50: #eef6f7;
+  --color-brand-100: #d9ecef;
+  --color-brand-200: #bfe0e5;
+  --color-brand-300: #9fd3da;
+  --color-brand-400: #5fa9b6;
+  --color-brand-500: #2c7f92;
+  --color-brand-600: #0c5468;
+  --color-brand-700: #0a4556;
+  --color-brand-800: #083a48;
+  --color-brand-900: #0d1b2a;
+
+  /* Cool neutrals for hairlines and quiet fills. */
+  --color-sand-50: #f2f6f7;
+  --color-sand-100: #e8eef0;
+  --color-sand-200: #d9e3e6;
+  --color-sand-300: #c5d2d7;
+
+  /* Body greys follow the ink, so text set in `slate-*` matches the palette. */
+  --color-slate-400: #7b8894;
+  --color-slate-500: #4a5a68;
+  --color-slate-600: #3d4c59;
+  --color-slate-700: #2a3947;
+  --color-slate-800: #1a2836;
+  --color-slate-900: #0d1b2a;
+}
+
+/* shadcn/ui semantic tokens, mapped onto the palette above.
+   Components in src/components/ui read only these. */
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-sand-100);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-sand-100);
+  --muted-foreground: #4a5a68;
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-brand-deep);
+  --destructive: #9a3412;
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-brand);
+  --radius: 1rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.375);
+  --radius-md: calc(var(--radius) * 0.5);
+  --radius-lg: calc(var(--radius) * 0.75);
+  --radius-xl: calc(var(--radius) * 0.875);
+  --radius-2xl: var(--radius);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scrollbar-color: #0c5468 #f2f6f7;
+    /* The colour behind the page when it overscrolls: it continues the footer. */
+    background: #0a4556;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: #f2a93b;
+    color: #0d1b2a;
+  }
+  a {
+    text-underline-offset: 0.22em;
+  }
+
+  /* Number inputs without spinners: the steppers are our own buttons. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  /* ---------- Raised white surface ---------- */
+  .surface-card {
+    background: #ffffff;
+    border: 1px solid #d9e3e6;
+    box-shadow:
+      0 1px 2px rgb(13 27 42 / 0.04),
+      0 10px 28px rgb(13 27 42 / 0.06);
+  }
+
+  /* ---------- Floating nav: brand glass, readable on photos and on light pages ---------- */
+  .nav-bar {
+    background: rgb(12 84 104 / 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: 0 10px 30px rgb(10 69 86 / 0.25);
+  }
+
+  /* ---------- Glass over photographs and dark bands ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)), rgb(12 31 58 / 0.22);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 18px 40px rgb(6 16 32 / 0.25);
+  }
+  .glass-dark {
+    position: relative;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)), rgb(12 31 58 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-dark {
+      background: #0a4556;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ---------- Rolling pill button: the label rolls up, the arrow turns ---------- */
+  .btn-roll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding: 0 0.375rem 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s ease;
+  }
+  .btn-roll:active {
+    transform: scale(0.98);
+  }
+  .btn-sun {
+    background: #f2a93b;
+    color: #0d1b2a;
+  }
+  .btn-sun:hover {
+    background: #e0952a;
+  }
+  .btn-white {
+    background: #ffffff;
+    color: #0d1b2a;
+  }
+  .btn-white:hover {
+    background: #f2a93b;
+  }
+  .btn-label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    height: 1.4em;
+    line-height: 1.4em;
+  }
+  .btn-label > span {
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-label > span + span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(105%);
+  }
+  .btn-roll:hover .btn-label > span:first-child,
+  .btn-roll:focus-visible .btn-label > span:first-child {
+    transform: translateY(-105%);
+  }
+  .btn-roll:hover .btn-label > span + span,
+  .btn-roll:focus-visible .btn-label > span + span {
+    transform: translateY(0);
+  }
+  .btn-dot {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: #0d1b2a;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .btn-dot svg {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-roll:hover .btn-dot svg,
+  .btn-roll:focus-visible .btn-dot svg {
+    transform: rotate(-45deg) scale(1.1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-label > span,
+    .btn-dot svg {
+      transition: none;
+    }
+  }
+
+  /* ---------- Bracket label: [ 01 ] ---------- */
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Page and section headings ---------- */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+}
+
+/* ---------- Manifesto: words fill in as they scroll into place ---------- */
+.fill-word {
+  color: #0d1b2a;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fill-word {
+      animation-name: word-fill;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 42%;
+    }
+  }
+}
+@keyframes word-fill {
+  from {
+    color: rgb(13 27 42 / 0.18);
+  }
+  to {
+    color: #0d1b2a;
+  }
+}
+
+/* ---------- Hero entrance (content is visible by default) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.1s;
+  }
+  .rise-3 {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Horizontal lane of cards ---------- */
+.lane {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #f2a93b transparent;
+}
+.lane > * {
+  scroll-snap-align: start;
+}

@@ -1,0 +1,472 @@
+{
+  "common": {
+    "appName": "Meezbon.uz",
+    "tashkentTime": "Barcha vaqtlar Toshkent vaqti bilan (UTC+5)",
+    "city": "Shahar",
+    "anyCity": "Istalgan shahar",
+    "date": "Sana",
+    "time": "Boshlanish vaqti",
+    "duration": "Davomiyligi",
+    "hours": "{count} soat",
+    "adults": "Kattalar",
+    "children": "3–12 yoshli bolalar",
+    "infants": "3 yoshgacha bolalar",
+    "language": "Til",
+    "any": "Farqi yoʻq",
+    "gender": "Jinsi",
+    "total": "Jami",
+    "prev": "Orqaga",
+    "next": "Keyingi",
+    "back": "Orqaga",
+    "save": "Saqlash",
+    "saved": "Saqlandi",
+    "loading": "Yuklanmoqda…",
+    "allCities": "Barcha shaharlar"
+  },
+  "nav": {
+    "main": "Asosiy menyu",
+    "language": "Til",
+    "hosts": "Mezbon topish",
+    "bookings": "Mening turlarim",
+    "dashboard": "Mezbon kabineti",
+    "admin": "Admin",
+    "becomeHost": "Mezbon boʻlish",
+    "profile": "Profil",
+    "login": "Kirish",
+    "register": "Roʻyxatdan oʻtish",
+    "logout": "Chiqish",
+    "notifications": "Bildirishnomalar",
+    "noNotifications": "Hozircha yangilik yoʻq",
+    "menu": "Menyu"
+  },
+  "cities": {
+    "tashkent": "Toshkent",
+    "samarkand": "Samarqand",
+    "bukhara": "Buxoro",
+    "khiva": "Xiva"
+  },
+  "languages": {
+    "uz": "Oʻzbek",
+    "ru": "Rus",
+    "en": "Ingliz",
+    "tr": "Turk",
+    "de": "Nemis",
+    "fr": "Fransuz",
+    "es": "Ispan",
+    "it": "Italyan",
+    "zh": "Xitoy",
+    "ko": "Koreys",
+    "ja": "Yapon",
+    "ar": "Arab",
+    "fa": "Fors",
+    "tg": "Tojik",
+    "kk": "Qozoq"
+  },
+  "levels": {
+    "BASIC": "boshlangʻich",
+    "CONVERSATIONAL": "soʻzlashuv",
+    "FLUENT": "erkin",
+    "NATIVE": "ona tili"
+  },
+  "gender": {
+    "MALE": "Erkak",
+    "FEMALE": "Ayol"
+  },
+  "home": {
+    "howTitle": "Bu qanday ishlaydi",
+    "steps": {
+      "search": {
+        "title": "Mezbonni tanlang",
+        "text": "Shahar, til va narx boʻyicha saralang, mehmonlar sharhlarini oʻqing."
+      },
+      "request": {
+        "title": "Soʻrov yuboring",
+        "text": "Mezbon javob bermaguncha pul kartangizda faqat band qilinadi."
+      },
+      "meet": {
+        "title": "Uchrashing va sayr qiling",
+        "text": "Tasdiqlangach, bir-biringizning kontaktlaringiz ochiladi va kelishilgan joyda uchrashasiz."
+      },
+      "pay": {
+        "title": "Mezbon pulni keyin oladi",
+        "text": "Pul mezbonga faqat tur oʻtkazilgandan keyin beriladi."
+      }
+    },
+    "heroWord": "Sayr",
+    "heroAlt": "Samarqanddagi Registon",
+    "heroLead": "Shaharni unda yashaydigan odam bilan koʻring. Siz tanlagan vaqtda, qiziqishlaringizga qarab.",
+    "cityLegend": "Qaysi shahar?",
+    "find": "Mezbon topish",
+    "statementA": "Shaharni gid emas,",
+    "statementB": "qoʻshni koʻrsatadi.",
+    "manifesto": "Biz sizni gid bilan emas, shu shaharda yashaydigan odam bilan tanishtiramiz. U sizni oʻzi yuradigan koʻchalardan, oʻzi choy ichadigan joylarga olib boradi.",
+    "statCities": "shahar",
+    "statHosts": "mezbon",
+    "statLangs": "til",
+    "peopleA": "Mahalliy",
+    "peopleB": "odamlar",
+    "peopleAll": "Barcha mezbonlar",
+    "lanesA": "Qaysi",
+    "lanesB": "shahar?",
+    "cityDesc": {
+      "tashkent": "Metro mozaikalari, Chorsu gumbazi va yangi qahvaxonalar.",
+      "samarkand": "Registon, eski mahallalar va tandirdan uzilgan non.",
+      "bukhara": "Hunarmandlar ustaxonalari, savdo gumbazlari va sokin hovlilar.",
+      "khiva": "Ichan-qalʼa devorlaridan quyosh chiqishi va minoralar ortidagi tor koʻchalar."
+    },
+    "hostA": "Shahringizni",
+    "hostB": "oʻzingiz koʻrsating.",
+    "hostBody": "Shahringizni sayyohlarga oʻzingiz bilgandek koʻrsating va har bir turdan 70% oling."
+  },
+  "hosts": {
+    "title": "Mezbon toping",
+    "hostGender": "Mezbonning jinsi",
+    "maxPrice": "Narxi, $ gacha",
+    "empty": "Bu soʻrov boʻyicha mezbon topilmadi. Boshqa vaqtni tanlang yoki filtrlarni kamaytiring.",
+    "found": "{count} ta mezbon",
+    "reviews": "{count, plural, =0 {sharhlar yoʻq} other {# ta sharh}}",
+    "newHost": "Yangi mezbon",
+    "activeNow": "Hozir faol",
+    "responds": "~{minutes} daqiqada javob beradi",
+    "forGroup": "guruhingiz uchun",
+    "WALK_ONLY": "Faqat sayr",
+    "ALL_INCLUSIVE": "Hammasi ichida",
+    "WALK_ONLY_hint": "Chiptalar, ovqat va transportni joyida oʻzingiz toʻlaysiz, mezbonning kirish chiptasini ham.",
+    "ALL_INCLUSIVE_hint": "Chiptalar, choyxona va taksi narxga kiritilgan: joyida hech narsa toʻlamaysiz.",
+    "extrasPerPerson": "Kiritilgan xarajatlar: bir kishiga {amount}.",
+    "about": "Oʻzi haqida",
+    "speaks": "Gapiradigan tillari",
+    "reviewsTitle": "Sharhlar",
+    "noReviews": "Hozircha sharhlar yoʻq.",
+    "verified": "Tekshirilgan mezbon",
+    "priceFrom": "{price} dan",
+    "filters": "Filtrlar",
+    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring."
+  },
+  "bookingForm": {
+    "title": "Turga soʻrov",
+    "ageHint": "3 yoshgacha bolalar tekin va 6 kishilik chegaraga kirmaydi.",
+    "meetingPoint": "Uchrashuv joyi",
+    "meetingPointHint": "Mehmonxonangiz oldi yoki shahar markazidagi taniqli joy.",
+    "note": "Mezbonga xabar",
+    "noteHint": "Nimalarni koʻrmoqchisiz? Mezbon tasdiqlamaguncha telefon raqamlar va havolalar yashiriladi.",
+    "tour": "Tur",
+    "extras": "Chiptalar, ovqat, transport",
+    "inUzs": "Soʻmda yechiladi: taxminan {amount} soʻm",
+    "respondBy": "Mezbon {time} gacha javob beradi.",
+    "submit": "Soʻrov yuborish",
+    "pickDate": "Sanani tanlang",
+    "loginFirst": "Soʻrov yuborish uchun kiring",
+    "payNote": "Summa hozir kartangizda band qilinadi va faqat mezbon tasdiqlaganda yechiladi. Mezbon rad etsa yoki muddatida javob bermasa, band qilingan pul qaytariladi.",
+    "testMode": "Test rejimi: toʻlov tizimi hali ulanmagan, karta kerak emas va pul yechilmaydi."
+  },
+  "status": {
+    "PENDING": "Mezbon javobi kutilmoqda",
+    "CONFIRMED": "Tasdiqlandi",
+    "COMPLETED": "Yakunlandi",
+    "PAID_OUT": "Yakunlandi",
+    "DISPUTED": "Koʻrib chiqilmoqda",
+    "REFUNDED": "Pul qaytarildi",
+    "DECLINED": "Rad etildi",
+    "EXPIRED": "Javob boʻlmadi",
+    "CANCELLED_BY_GUEST": "Mehmon bekor qildi",
+    "CANCELLED_BY_HOST": "Mezbon bekor qildi",
+    "NO_SHOW_GUEST": "Mehmon kelmadi"
+  },
+  "bookings": {
+    "title": "Mening turlarim",
+    "empty": "Siz hali soʻrov yubormagansiz."
+  },
+  "booking": {
+    "nAdults": "{count} ta katta",
+    "nChildren": "{count} ta bola",
+    "nInfants": "{count} ta chaqaloq",
+    "answerIn": "Javob berish uchun qolgan vaqt:",
+    "hostAnswersIn": "Mezbonning javob berishiga qolgan vaqt:",
+    "yourHost": "Mezboningiz",
+    "yourGuest": "Mehmoningiz",
+    "when": "Qachon",
+    "group": "Guruh",
+    "expenses": "Tur kunidagi xarajatlar",
+    "platformFee": "Platforma komissiyasi (30%)",
+    "youGet": "Siz olasiz",
+    "refunded": "Mehmonga qaytarildi",
+    "contactsHidden": "Kontaktlar mezbon tasdiqlagandan keyin ochiladi. Ungacha chatda yozing.",
+    "noContacts": "Kontaktlar koʻrsatilmagan. Chatda yozing.",
+    "contact": {
+      "phone": "Telefon",
+      "instagram": "Instagram",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
+    "similar": "Bu turni oʻtkaza oladigan boshqa mezbonlar",
+    "payout": {
+      "SCHEDULED": "Toʻlov rejalashtirilgan",
+      "SENT": "Toʻlab berildi",
+      "CANCELLED": "Toʻlov bekor qilindi"
+    },
+    "actions": {
+      "accept": "Qabul qilish",
+      "decline": "Rad etish",
+      "cancel": "Turni bekor qilish",
+      "complete": "Tur boʻlib oʻtdi",
+      "no-show": "Mehmon kelmadi"
+    },
+    "ask": {
+      "accept": "Soʻrovni qabul qilasizmi? Mehmonning kartasidan pul yechiladi va bir-biringizning kontaktlaringiz ochiladi.",
+      "decline": "Soʻrovni rad etasizmi? Mehmonga pul qaytariladi va unga boshqa mezbonlar taklif qilinadi.",
+      "cancel": "Soʻrovni bekor qilasizmi? Kartangizda band qilingan pul qaytariladi.",
+      "cancelEarly": "Turni bekor qilasizmi? Pul toʻliq qaytariladi.",
+      "cancelLate": "Turgacha 24 soatdan kam qoldi. Hozir bekor qilsangiz, narxning faqat yarmi qaytariladi.",
+      "cancelHost": "Tasdiqlangan turni bekor qilasizmi? Mehmonga pul toʻliq qaytariladi, reytingingiz esa pasayadi.",
+      "complete": "Tur boʻlib oʻtganini tasdiqlaysizmi? Mezbonga pul darhol oʻtkaziladi.",
+      "no-show": "Mehmon kelmaganini bildirasizmi? Uchrashuv joyida kamida 30 daqiqa kutgan boʻlishingiz kerak."
+    },
+    "hint": {
+      "PENDING": {
+        "guest": "Soʻrovingiz yuborildi. Mezbon javob bergunicha pul band qilib turiladi.",
+        "host": "Mehmon tur oʻtkazishni soʻrayapti. Vaqt tugamasidan javob bering."
+      },
+      "CONFIRMED": {
+        "guest": "Mezbon tasdiqladi. Uning kontaktlari ochildi: tafsilotlarni kelishib oling va sayrdan zavqlaning.",
+        "host": "Siz bu turni tasdiqladingiz. Mehmonning kontaktlari ochildi."
+      },
+      "COMPLETED": {
+        "guest": "Tur yakunlandi. Rahmat!",
+        "host": "Tur yakunlandi. Toʻlovingiz yoʻlda."
+      },
+      "PAID_OUT": {
+        "guest": "Tur yakunlandi. Rahmat!",
+        "host": "Tur yakunlandi, ulushingiz toʻlab berildi."
+      },
+      "DISPUTED": {
+        "guest": "Shikoyat koʻrib chiqilmoqda. Qaror chiqquncha pul hech qayerga oʻtkazilmaydi.",
+        "host": "Shikoyat koʻrib chiqilmoqda. Qaror chiqquncha toʻlov toʻxtatilgan."
+      },
+      "REFUNDED": {
+        "guest": "Shikoyat sizning foydangizga hal qilindi: pul toʻliq qaytarildi.",
+        "host": "Shikoyat mehmon foydasiga hal qilindi: tur puli qaytarildi."
+      },
+      "DECLINED": {
+        "guest": "Mezbon rad etdi. Kartangizda band qilingan pul qaytarildi.",
+        "host": "Siz bu soʻrovni rad etdingiz."
+      },
+      "EXPIRED": {
+        "guest": "Mezbon muddatida javob bermadi. Kartangizda band qilingan pul qaytarildi.",
+        "host": "Siz muddatida javob bermadingiz, soʻrov yopildi."
+      },
+      "CANCELLED_BY_GUEST": {
+        "guest": "Siz bu turni bekor qildingiz.",
+        "host": "Mehmon bu turni bekor qildi."
+      },
+      "CANCELLED_BY_HOST": {
+        "guest": "Mezbon turni bekor qildi. Pulingiz toʻliq qaytarildi.",
+        "host": "Siz bu turni bekor qildingiz. Mehmonga pul toʻliq qaytarildi."
+      },
+      "NO_SHOW_GUEST": {
+        "guest": "Mezbon siz kelmaganingizni bildirdi. Agar bu notoʻgʻri boʻlsa, toʻlov oʻtkazilgunicha bizga xabar bering.",
+        "host": "Siz mehmon kelmaganini bildirdingiz. Ulushingiz bir kundan keyin toʻlanadi."
+      }
+    }
+  },
+  "chat": {
+    "title": "Chat: {name}",
+    "empty": "Hozircha xabarlar yoʻq. Salom bering!",
+    "placeholder": "Xabar yozing",
+    "send": "Yuborish",
+    "closed": "Yozishma yopilgan.",
+    "maskedHint": "Mezbon tasdiqlamaguncha telefon raqamlar, havolalar va foydalanuvchi nomlari yashiriladi."
+  },
+  "review": {
+    "title": "{name} bilan tur qanday oʻtdi?",
+    "rating": "Baho",
+    "placeholder": "Sizga nima yoqdi? (ixtiyoriy)",
+    "submit": "Sharh qoldirish",
+    "given": "Sizning sharhingiz"
+  },
+  "complaint": {
+    "open": "Biror narsa notoʻgʻri ketdimi? Shikoyat qilish",
+    "hint": "Nima boʻlganini yozing. Toʻlov toʻxtatiladi va administrator vaziyatni koʻrib chiqadi.",
+    "submit": "Shikoyat yuborish"
+  },
+  "auth": {
+    "loginTitle": "Kirish",
+    "registerTitle": "Hisob yaratish",
+    "role": "Men xohlayman",
+    "roleGUEST": "Mezbon topish",
+    "roleHOST": "Mehmon kutish",
+    "email": "Elektron pochta",
+    "password": "Parol",
+    "passwordHint": "Kamida 8 ta belgi.",
+    "loginSubmit": "Kirish",
+    "registerSubmit": "Roʻyxatdan oʻtish",
+    "loginSwitch": "Hali hisobingiz yoʻqmi?",
+    "registerSwitch": "Hisobingiz bormi?",
+    "required": "Davom etish uchun tizimga kiring."
+  },
+  "profile": {
+    "title": "Profil",
+    "firstName": "Ism",
+    "lastName": "Familiya",
+    "patronymic": "Otasining ismi",
+    "birthYear": "Tugʻilgan yil",
+    "birthYearHint": "Mehmonlar yilni emas, yoshingizni koʻradi.",
+    "languages": "Gapiradigan tillaringiz",
+    "level": "Daraja",
+    "addLanguage": "Til qoʻshish",
+    "removeLanguage": "Tilni olib tashlash",
+    "uploadPhoto": "Rasm yuklash",
+    "photoHint": "JPEG, PNG yoki WebP, 5 MB gacha. Yuzingiz aniq koʻringan rasm.",
+    "phone": "Telefon raqami",
+    "phoneHint": "Xalqaro formatda, masalan +998901234567.",
+    "phoneVerified": "tasdiqlangan",
+    "changePhone": "Oʻzgartirish",
+    "sendCode": "Kod yuborish",
+    "codeSent": "SMS orqali 6 xonali kod yubordik. (Ishlab chiqish rejimida kod API logida chiqadi.)",
+    "code": "SMS dagi kod",
+    "verify": "Tasdiqlash"
+  },
+  "host": {
+    "onboardingTitle": "Mezbon anketasi",
+    "onboardingIntro": "Quyidagi besh boʻlimni toʻldiring va anketani tekshiruvga yuboring. Tasdiqlangach, mehmonlar uni koʻradi.",
+    "editProfile": "Anketani tahrirlash",
+    "status": {
+      "DRAFT": "Mezbon anketangiz hali toʻldirilmagan.",
+      "PENDING": "Anketangiz tekshirilmoqda. Tasdiqlanganda sizga xabar beramiz.",
+      "APPROVED": "Anketangiz tasdiqlangan va mehmonlarga koʻrinadi.",
+      "REJECTED": "Anketangiz tasdiqlanmadi. Quyidagi kamchilikni tuzatib, qayta yuboring."
+    },
+    "steps": {
+      "personal": "Siz haqingizda",
+      "photo": "Rasm",
+      "phone": "Telefon",
+      "profile": "Turlaringiz",
+      "payout": "Toʻlov kartasi"
+    },
+    "bio": "Oʻzingiz va turlaringiz haqida",
+    "bioHint": "Kamida 30 ta belgi. Nimalarni koʻrsatasiz va nega aynan siz?",
+    "interests": "Qiziqishlar",
+    "interestsHint": "Vergul bilan: tarix, koʻcha taomlari, fotografiya.",
+    "contactsHint": "Mehmonlar bu kontaktlarni faqat siz soʻrovni tasdiqlaganingizdan keyin koʻradi.",
+    "priceModifier": "Narxingiz: tavsiya etilgan narxga nisbatan {value}",
+    "priceModifierHint": "Tavsiya etilgan narxdan 30% gacha yuqori yoki past belgilashingiz mumkin.",
+    "expenseMode": "Tur davomidagi xarajatlar",
+    "extras": "Bir kishiga kiritilgan xarajatlar, $",
+    "extrasHint": "Chiptalar, choyxona, taksi. Sizga toʻliq, komissiyasiz qaytariladi.",
+    "cardNumber": "Uzcard yoki Humo karta raqami",
+    "cardHint": "Ulushingiz shu kartaga oʻtkaziladi. Biz faqat token va oxirgi 4 raqamni saqlaymiz.",
+    "cardSaved": "Karta •••• {last4}",
+    "saveProfileFirst": "Avval oldingi boʻlimni saqlang.",
+    "submitHint": "Har bir boʻlimda belgi paydo boʻlgach, anketani tekshiruvga yuboring.",
+    "submit": "Tekshiruvga yuborish",
+    "missing": {
+      "lastName": "familiya",
+      "phone": "tasdiqlangan telefon",
+      "photo": "rasm",
+      "birthYear": "tugʻilgan yil",
+      "languages": "tillar",
+      "payoutCard": "toʻlov kartasi"
+    }
+  },
+  "dashboard": {
+    "title": "Mezbon kabineti",
+    "activeNow": "Hozir faolman",
+    "activeNowHint": "Yaqin 3 soat ichida boshlanadigan turlarga soʻrov olish uchun yoqing. Javob berishga 15 daqiqa beriladi. 3 soatdan keyin oʻzi oʻchadi.",
+    "activeUntil": "{time} gacha yoqilgan. Yaqin soatlarga soʻrovlar kelishi mumkin.",
+    "paidOut": "Toʻlab berilgan",
+    "waiting": "Toʻlov kutilmoqda",
+    "rating": "Reyting",
+    "requests": "Yangi soʻrovlar",
+    "noRequests": "Yangi soʻrovlar yoʻq.",
+    "upcoming": "Kelgusi turlar",
+    "noUpcoming": "Tasdiqlangan turlar yoʻq.",
+    "past": "Tarix"
+  },
+  "admin": {
+    "title": "Boshqaruv",
+    "tabs": {
+      "hosts": "Mezbonlarni tekshirish",
+      "complaints": "Shikoyatlar",
+      "bookings": "Bronlar",
+      "payouts": "Toʻlovlar"
+    },
+    "noHosts": "Tekshiruvni kutayotgan anketalar yoʻq.",
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "rejectReason": "Rad etish sababi",
+    "noComplaints": "Ochiq shikoyatlar yoʻq.",
+    "from": "kimdan:",
+    "guest": "Mehmon",
+    "host": "Mezbon",
+    "resolution": "Qaror va asos (yozuvda saqlanadi)",
+    "refundGuest": "Mehmonga toʻliq qaytarish",
+    "payHost": "Mezbonga toʻlash",
+    "noBookings": "Hozircha bronlar yoʻq.",
+    "status": "Holat",
+    "platform": "Platforma",
+    "noPayouts": "Hozircha toʻlovlar yoʻq.",
+    "amount": "Summa",
+    "scheduled": "Rejalashtirilgan",
+    "sent": "Yuborilgan"
+  },
+  "notifications": {
+    "BOOKING_REQUEST": "Turga yangi soʻrov keldi. Vaqt tugamasidan javob bering.",
+    "BOOKING_CONFIRMED": "Mezbon turingizni tasdiqladi.",
+    "BOOKING_DECLINED": "Mezbon soʻrovni rad etdi. Oʻxshash mezbonlarni koʻring.",
+    "BOOKING_EXPIRED": "Mezbon muddatida javob bermadi. Oʻxshash mezbonlarni koʻring.",
+    "BOOKING_CANCELLED": "Tur bekor qilindi.",
+    "BOOKING_COMPLETED": "Tur yakunlandi.",
+    "GUEST_NO_SHOW": "Mezbon siz kelmaganingizni bildirdi.",
+    "PAYOUT_SENT": "Toʻlovingiz yuborildi.",
+    "NEW_MESSAGE": "Sizga yangi xabar keldi.",
+    "NEW_REVIEW": "Mehmon sizga sharh qoldirdi.",
+    "HOST_APPROVED": "Mezbon anketangiz tasdiqlandi.",
+    "HOST_REJECTED": "Mezbon anketangiz tasdiqlanmadi.",
+    "COMPLAINT_OPENED": "Tur boʻyicha shikoyat tushdi.",
+    "COMPLAINT_RESOLVED": "Shikoyat boʻyicha qaror qabul qilindi."
+  },
+  "errors": {
+    "UNKNOWN": "Xatolik yuz berdi. Qaytadan urinib koʻring.",
+    "NETWORK": "Server bilan aloqa yoʻq. Internetni tekshirib, qaytadan urinib koʻring.",
+    "VALIDATION_FAILED": "Maydonlarni tekshirib, qaytadan urinib koʻring.",
+    "UNAUTHENTICATED": "Tizimga qaytadan kiring.",
+    "FORBIDDEN": "Sizda bu sahifaga ruxsat yoʻq.",
+    "NOT_FOUND": "Topilmadi.",
+    "INVALID_CREDENTIALS": "Pochta yoki parol notoʻgʻri.",
+    "EMAIL_TAKEN": "Bu pochta bilan hisob allaqachon mavjud.",
+    "PHONE_TAKEN": "Bu raqam boshqa hisobga biriktirilgan.",
+    "CODE_SENT_RECENTLY": "Kod hozirgina yuborildi. Yangisini soʻrashdan oldin bir daqiqa kuting.",
+    "CODE_EXPIRED": "Kodning muddati tugadi. Yangisini soʻrang.",
+    "CODE_INVALID": "Kod notoʻgʻri.",
+    "TOO_MANY_ATTEMPTS": "Urinishlar juda koʻp. Yangi kod soʻrang.",
+    "UNSUPPORTED_IMAGE": "JPEG, PNG yoki WebP rasm yuklang.",
+    "IMAGE_TOO_LARGE": "Rasm 5 MB dan katta.",
+    "PHOTO_REQUIRED": "Rasmni tanlang.",
+    "HOST_NOT_FOUND": "Mezbon topilmadi.",
+    "HOST_PROFILE_REQUIRED": "Avval mezbon anketasini toʻldiring.",
+    "HOST_PROFILE_INCOMPLETE": "Hali yetishmayapti:",
+    "ALREADY_SUBMITTED": "Anketa allaqachon tekshiruvga yuborilgan.",
+    "HOST_NOT_APPROVED": "Mezbon anketangiz hali tasdiqlanmagan.",
+    "CANNOT_BOOK_YOURSELF": "Oʻzingizni bron qila olmaysiz.",
+    "TOO_LATE_TO_BOOK": "Soʻrovni tur boshlanishidan kamida 1 soat oldin yuborish kerak.",
+    "HOST_NOT_ACTIVE": "Yaqin 3 soat ichida boshlanadigan tur uchun mezbon hozir faol boʻlishi kerak. Kechroq vaqtni yoki boshqa mezbonni tanlang.",
+    "HOST_BUSY": "Mezbonning bu vaqtda boshqa turi bor.",
+    "ALREADY_REQUESTED": "Bu mezbonga shu kun uchun ochiq soʻrovingiz bor.",
+    "TOO_MANY_REQUESTS": "Bir kun uchun koʻpi bilan 3 ta ochiq soʻrov boʻlishi mumkin.",
+    "PAYMENT_DECLINED": "Karta rad etildi.",
+    "BOOKING_NOT_FOUND": "Bron topilmadi.",
+    "ACTION_NOT_ALLOWED": "Bu bron uchun endi buning iloji yoʻq.",
+    "BOOKING_CHANGED": "Bron hozirgina oʻzgardi. Yana bir bor qarang.",
+    "ALREADY_PAID_OUT": "Toʻlov allaqachon yuborilgan.",
+    "COMPLAINT_NOT_FOUND": "Shikoyat topilmadi.",
+    "ALREADY_RESOLVED": "Bu shikoyat boʻyicha qaror allaqachon qabul qilingan.",
+    "NOT_PENDING": "Bu anketa tekshiruvni kutmayapti."
+  },
+  "footer": {
+    "tagline": "Oʻzbekiston shaharlarini xuddi shu yerda yashovchi yaqin doʻstingiz bilan aylangandek kashf eting. Yodlangan matnlarsiz, sizning qiziqishlaringiz asosida.",
+    "cities": "Shaharlar",
+    "company": "Meezbon",
+    "payments": "Toʻlov usullari",
+    "escrowNote": "Pul platformada turadi va mezbonga faqat turdan keyin oʻtkaziladi."
+  }
+}

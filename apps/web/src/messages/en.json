@@ -1,0 +1,472 @@
+{
+  "common": {
+    "appName": "Meezbon.uz",
+    "tashkentTime": "All times are Tashkent time (UTC+5)",
+    "city": "City",
+    "anyCity": "Any city",
+    "date": "Date",
+    "time": "Start time",
+    "duration": "Duration",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "adults": "Adults",
+    "children": "Children 3–12",
+    "infants": "Children under 3",
+    "language": "Language",
+    "any": "Any",
+    "gender": "Gender",
+    "total": "Total",
+    "prev": "Back",
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "saved": "Saved",
+    "loading": "Loading…",
+    "allCities": "All cities"
+  },
+  "nav": {
+    "main": "Main",
+    "language": "Language",
+    "hosts": "Find a host",
+    "bookings": "My tours",
+    "dashboard": "Host dashboard",
+    "admin": "Admin",
+    "becomeHost": "Become a host",
+    "profile": "Profile",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "notifications": "Notifications",
+    "noNotifications": "Nothing new yet",
+    "menu": "Menu"
+  },
+  "cities": {
+    "tashkent": "Tashkent",
+    "samarkand": "Samarkand",
+    "bukhara": "Bukhara",
+    "khiva": "Khiva"
+  },
+  "languages": {
+    "uz": "Uzbek",
+    "ru": "Russian",
+    "en": "English",
+    "tr": "Turkish",
+    "de": "German",
+    "fr": "French",
+    "es": "Spanish",
+    "it": "Italian",
+    "zh": "Chinese",
+    "ko": "Korean",
+    "ja": "Japanese",
+    "ar": "Arabic",
+    "fa": "Persian",
+    "tg": "Tajik",
+    "kk": "Kazakh"
+  },
+  "levels": {
+    "BASIC": "basic",
+    "CONVERSATIONAL": "conversational",
+    "FLUENT": "fluent",
+    "NATIVE": "native"
+  },
+  "gender": {
+    "MALE": "Male",
+    "FEMALE": "Female"
+  },
+  "home": {
+    "howTitle": "How it works",
+    "steps": {
+      "search": {
+        "title": "Choose a host",
+        "text": "Filter by city, language and price, and read what guests say."
+      },
+      "request": {
+        "title": "Send a request",
+        "text": "The money is only held on your card until the host answers."
+      },
+      "meet": {
+        "title": "Meet and walk",
+        "text": "Once confirmed, you get each other’s contacts and meet at the agreed spot."
+      },
+      "pay": {
+        "title": "The host is paid afterwards",
+        "text": "The money reaches the host only after the tour has taken place."
+      }
+    },
+    "heroWord": "Walk",
+    "heroAlt": "The Registan in Samarkand",
+    "heroLead": "See the city with someone who lives there. At the time you choose, around what you care about.",
+    "cityLegend": "Which city?",
+    "find": "Find a host",
+    "statementA": "Not a guide.",
+    "statementB": "A neighbour shows you the city.",
+    "manifesto": "We don’t pair you with a guide. We introduce you to someone who lives in the city, and they take you down the streets they walk to the places where they drink their tea.",
+    "statCities": "cities",
+    "statHosts": "hosts",
+    "statLangs": "languages",
+    "peopleA": "Local",
+    "peopleB": "people",
+    "peopleAll": "All hosts",
+    "lanesA": "Which",
+    "lanesB": "city?",
+    "cityDesc": {
+      "tashkent": "Metro mosaics, the Chorsu dome and new coffee places.",
+      "samarkand": "The Registan, old mahallas and bread straight from the tandir.",
+      "bukhara": "Craft workshops, trading domes and quiet courtyards.",
+      "khiva": "Sunrise from the walls of Ichan-Kala and the lanes behind the minarets."
+    },
+    "hostA": "Show people",
+    "hostB": "your own city.",
+    "hostBody": "Show travelers your city the way you know it, and keep 70% of every tour."
+  },
+  "hosts": {
+    "title": "Find a host",
+    "hostGender": "Host’s gender",
+    "maxPrice": "Price up to, $",
+    "empty": "No hosts match this search. Try another time or fewer filters.",
+    "found": "{count, plural, one {# host} other {# hosts}}",
+    "reviews": "{count, plural, =0 {no reviews} one {# review} other {# reviews}}",
+    "newHost": "New host",
+    "activeNow": "Active now",
+    "responds": "answers in ~{minutes} min",
+    "forGroup": "for your group",
+    "WALK_ONLY": "Walk only",
+    "ALL_INCLUSIVE": "All inclusive",
+    "WALK_ONLY_hint": "Tickets, food and transport are paid by you on the spot, including the host’s entry tickets.",
+    "ALL_INCLUSIVE_hint": "Tickets, a tea house stop and taxis are included in the price: you pay nothing on the spot.",
+    "extrasPerPerson": "Included costs: {amount} per person.",
+    "about": "About",
+    "speaks": "Speaks",
+    "reviewsTitle": "Reviews",
+    "noReviews": "No reviews yet.",
+    "verified": "Verified host",
+    "priceFrom": "from {price}",
+    "filters": "Filters",
+    "lead": "Choose the person who will show you the city through their own eyes, and send them a request."
+  },
+  "bookingForm": {
+    "title": "Request a tour",
+    "ageHint": "Children under 3 join for free and do not count towards the limit of 6 people.",
+    "meetingPoint": "Meeting point",
+    "meetingPointHint": "Your hotel entrance or a well-known place in the centre.",
+    "note": "Message to the host",
+    "noteHint": "What would you like to see? Phone numbers and links are hidden until the host confirms.",
+    "tour": "Tour",
+    "extras": "Tickets, food, transport",
+    "inUzs": "Charged in so’m: about {amount} UZS",
+    "respondBy": "The host will answer by {time}.",
+    "submit": "Send request",
+    "pickDate": "Choose a date",
+    "loginFirst": "Log in to send a request",
+    "payNote": "The amount is held on your card now and charged only when the host confirms. If they decline or do not answer in time, the hold is released.",
+    "testMode": "Test mode: no payment system is connected yet, so no card is needed and nothing is charged."
+  },
+  "status": {
+    "PENDING": "Waiting for the host",
+    "CONFIRMED": "Confirmed",
+    "COMPLETED": "Completed",
+    "PAID_OUT": "Completed",
+    "DISPUTED": "Under review",
+    "REFUNDED": "Refunded",
+    "DECLINED": "Declined",
+    "EXPIRED": "No answer",
+    "CANCELLED_BY_GUEST": "Cancelled by guest",
+    "CANCELLED_BY_HOST": "Cancelled by host",
+    "NO_SHOW_GUEST": "Guest did not come"
+  },
+  "bookings": {
+    "title": "My tours",
+    "empty": "You have not requested any tours yet."
+  },
+  "booking": {
+    "nAdults": "{count, plural, one {# adult} other {# adults}}",
+    "nChildren": "{count, plural, one {# child} other {# children}}",
+    "nInfants": "{count, plural, one {# infant} other {# infants}}",
+    "answerIn": "Time left to answer:",
+    "hostAnswersIn": "The host has this long to answer:",
+    "yourHost": "Your host",
+    "yourGuest": "Your guest",
+    "when": "When",
+    "group": "Group",
+    "expenses": "Costs on the day",
+    "platformFee": "Platform fee (30%)",
+    "youGet": "You receive",
+    "refunded": "Refunded to the guest",
+    "contactsHidden": "Contacts open once the host confirms. Until then, use the chat.",
+    "noContacts": "No contacts were provided. Use the chat.",
+    "contact": {
+      "phone": "Phone",
+      "instagram": "Instagram",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
+    "similar": "Other hosts who can take this tour",
+    "payout": {
+      "SCHEDULED": "Payout scheduled",
+      "SENT": "Paid out",
+      "CANCELLED": "Payout cancelled"
+    },
+    "actions": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Cancel the tour",
+      "complete": "The tour took place",
+      "no-show": "The guest did not come"
+    },
+    "ask": {
+      "accept": "Accept this request? The guest’s card will be charged and you will see each other’s contacts.",
+      "decline": "Decline this request? The guest gets their money back and will be offered other hosts.",
+      "cancel": "Cancel this request? The hold on your card will be released.",
+      "cancelEarly": "Cancel the tour? You will get a full refund.",
+      "cancelLate": "The tour starts in less than 24 hours. If you cancel now, only half of the price is refunded.",
+      "cancelHost": "Cancel a confirmed tour? The guest gets a full refund and your rating will go down.",
+      "complete": "Confirm that the tour took place? The host will be paid straight away.",
+      "no-show": "Report that the guest did not come? You must have waited at least 30 minutes at the meeting point."
+    },
+    "hint": {
+      "PENDING": {
+        "guest": "Your request has been sent. The money is on hold until the host answers.",
+        "host": "A guest is asking for a tour. Answer before the time runs out."
+      },
+      "CONFIRMED": {
+        "guest": "The host has confirmed. Their contacts are open: agree on the details and enjoy the tour.",
+        "host": "You confirmed this tour. The guest’s contacts are open."
+      },
+      "COMPLETED": {
+        "guest": "The tour is complete. Thank you!",
+        "host": "The tour is complete. Your payout is on its way."
+      },
+      "PAID_OUT": {
+        "guest": "The tour is complete. Thank you!",
+        "host": "The tour is complete and your share has been paid out."
+      },
+      "DISPUTED": {
+        "guest": "A complaint is being reviewed. No money moves until a decision is made.",
+        "host": "A complaint is being reviewed. The payout is on hold until a decision is made."
+      },
+      "REFUNDED": {
+        "guest": "The complaint was decided in your favour: the full amount has been refunded.",
+        "host": "The complaint was decided in the guest’s favour: the tour was refunded."
+      },
+      "DECLINED": {
+        "guest": "The host declined. The hold on your card has been released.",
+        "host": "You declined this request."
+      },
+      "EXPIRED": {
+        "guest": "The host did not answer in time. The hold on your card has been released.",
+        "host": "You did not answer in time, so the request was closed."
+      },
+      "CANCELLED_BY_GUEST": {
+        "guest": "You cancelled this tour.",
+        "host": "The guest cancelled this tour."
+      },
+      "CANCELLED_BY_HOST": {
+        "guest": "The host cancelled. You have been refunded in full.",
+        "host": "You cancelled this tour. The guest was refunded in full."
+      },
+      "NO_SHOW_GUEST": {
+        "guest": "The host reported that you did not come. If that is not true, tell us before the payout goes out.",
+        "host": "You reported that the guest did not come. Your share is paid out a day later."
+      }
+    }
+  },
+  "chat": {
+    "title": "Chat with {name}",
+    "empty": "No messages yet. Say hello!",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "closed": "This conversation is closed.",
+    "maskedHint": "Phone numbers, links and usernames are hidden until the host confirms."
+  },
+  "review": {
+    "title": "How was your tour with {name}?",
+    "rating": "Rating",
+    "placeholder": "What did you like? (optional)",
+    "submit": "Leave a review",
+    "given": "Your review"
+  },
+  "complaint": {
+    "open": "Something went wrong? File a complaint",
+    "hint": "Describe what happened. The payout is put on hold and an administrator will look into it.",
+    "submit": "Send complaint"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Create an account",
+    "role": "I want to",
+    "roleGUEST": "Find a host",
+    "roleHOST": "Host guests",
+    "email": "E-mail",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "loginSubmit": "Log in",
+    "registerSubmit": "Sign up",
+    "loginSwitch": "No account yet?",
+    "registerSwitch": "Already have an account?",
+    "required": "Please log in to continue."
+  },
+  "profile": {
+    "title": "Profile",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "patronymic": "Patronymic",
+    "birthYear": "Year of birth",
+    "birthYearHint": "Guests see your age, not the year.",
+    "languages": "Languages you speak",
+    "level": "Level",
+    "addLanguage": "Add a language",
+    "removeLanguage": "Remove language",
+    "uploadPhoto": "Upload a photo",
+    "photoHint": "JPEG, PNG or WebP, up to 5 MB. A clear photo of your face.",
+    "phone": "Phone number",
+    "phoneHint": "In international format, e.g. +998901234567.",
+    "phoneVerified": "verified",
+    "changePhone": "Change",
+    "sendCode": "Send code",
+    "codeSent": "We sent a 6-digit code by SMS. (Development: the code is printed in the API log.)",
+    "code": "Code from SMS",
+    "verify": "Verify"
+  },
+  "host": {
+    "onboardingTitle": "Host profile",
+    "onboardingIntro": "Fill in the five sections below and send the profile for review. Guests will see it once it is approved.",
+    "editProfile": "Edit host profile",
+    "status": {
+      "DRAFT": "Your host profile is not finished yet.",
+      "PENDING": "Your profile is being reviewed. We will notify you when it is approved.",
+      "APPROVED": "Your profile is approved and visible to guests.",
+      "REJECTED": "Your profile was not approved. Fix the issue below and send it again."
+    },
+    "steps": {
+      "personal": "About you",
+      "photo": "Photo",
+      "phone": "Phone",
+      "profile": "Your tours",
+      "payout": "Payout card"
+    },
+    "bio": "About you and your tours",
+    "bioHint": "At least 30 characters. What will you show, and why you?",
+    "interests": "Interests",
+    "interestsHint": "Separated by commas: history, street food, photography.",
+    "contactsHint": "Guests see these contacts only after you confirm their request.",
+    "priceModifier": "Your price: {value} from the recommended one",
+    "priceModifierHint": "You can go up to 30% above or below the recommended price.",
+    "expenseMode": "Costs during the tour",
+    "extras": "Included costs per person, $",
+    "extrasHint": "Tickets, tea house, taxi. Returned to you in full, with no commission.",
+    "cardNumber": "Uzcard or Humo card number",
+    "cardHint": "Your share is paid to this card. We keep only a token and the last 4 digits.",
+    "cardSaved": "Card •••• {last4}",
+    "saveProfileFirst": "Save the previous section first.",
+    "submitHint": "When every section has a tick, send the profile for review.",
+    "submit": "Send for review",
+    "missing": {
+      "lastName": "last name",
+      "phone": "verified phone",
+      "photo": "photo",
+      "birthYear": "year of birth",
+      "languages": "languages",
+      "payoutCard": "payout card"
+    }
+  },
+  "dashboard": {
+    "title": "Host dashboard",
+    "activeNow": "I am active now",
+    "activeNowHint": "Switch on to receive requests for tours starting within 3 hours. You will have 15 minutes to answer. It switches off by itself after 3 hours.",
+    "activeUntil": "On until {time}. Requests for the next few hours can reach you.",
+    "paidOut": "Paid out",
+    "waiting": "Awaiting payout",
+    "rating": "Rating",
+    "requests": "New requests",
+    "noRequests": "No new requests.",
+    "upcoming": "Upcoming tours",
+    "noUpcoming": "No confirmed tours ahead.",
+    "past": "History"
+  },
+  "admin": {
+    "title": "Administration",
+    "tabs": {
+      "hosts": "Host review",
+      "complaints": "Complaints",
+      "bookings": "Bookings",
+      "payouts": "Payouts"
+    },
+    "noHosts": "No profiles waiting for review.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectReason": "Reason for rejection",
+    "noComplaints": "No open complaints.",
+    "from": "from",
+    "guest": "Guest",
+    "host": "Host",
+    "resolution": "Decision and reasoning (shown in the record)",
+    "refundGuest": "Refund the guest in full",
+    "payHost": "Pay the host",
+    "noBookings": "No bookings yet.",
+    "status": "Status",
+    "platform": "Platform",
+    "noPayouts": "No payouts yet.",
+    "amount": "Amount",
+    "scheduled": "Scheduled",
+    "sent": "Sent"
+  },
+  "notifications": {
+    "BOOKING_REQUEST": "New tour request. Answer before the time runs out.",
+    "BOOKING_CONFIRMED": "The host confirmed your tour.",
+    "BOOKING_DECLINED": "The host declined your request. See similar hosts.",
+    "BOOKING_EXPIRED": "The host did not answer in time. See similar hosts.",
+    "BOOKING_CANCELLED": "A tour was cancelled.",
+    "BOOKING_COMPLETED": "The tour was completed.",
+    "GUEST_NO_SHOW": "The host reported that you did not come.",
+    "PAYOUT_SENT": "Your payout has been sent.",
+    "NEW_MESSAGE": "You have a new message.",
+    "NEW_REVIEW": "A guest left you a review.",
+    "HOST_APPROVED": "Your host profile is approved.",
+    "HOST_REJECTED": "Your host profile was not approved.",
+    "COMPLAINT_OPENED": "A complaint was filed about a tour.",
+    "COMPLAINT_RESOLVED": "A decision was made on the complaint."
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "NETWORK": "No connection to the server. Check your internet and try again.",
+    "VALIDATION_FAILED": "Please check the fields and try again.",
+    "UNAUTHENTICATED": "Please log in again.",
+    "FORBIDDEN": "You do not have access to this page.",
+    "NOT_FOUND": "Not found.",
+    "INVALID_CREDENTIALS": "Wrong e-mail or password.",
+    "EMAIL_TAKEN": "An account with this e-mail already exists.",
+    "PHONE_TAKEN": "This phone number belongs to another account.",
+    "CODE_SENT_RECENTLY": "A code was just sent. Wait a minute before asking for another.",
+    "CODE_EXPIRED": "The code has expired. Ask for a new one.",
+    "CODE_INVALID": "Wrong code.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Ask for a new code.",
+    "UNSUPPORTED_IMAGE": "Use a JPEG, PNG or WebP image.",
+    "IMAGE_TOO_LARGE": "The image is larger than 5 MB.",
+    "PHOTO_REQUIRED": "Choose a photo.",
+    "HOST_NOT_FOUND": "This host was not found.",
+    "HOST_PROFILE_REQUIRED": "Fill in the host profile first.",
+    "HOST_PROFILE_INCOMPLETE": "Still missing:",
+    "ALREADY_SUBMITTED": "The profile has already been sent for review.",
+    "HOST_NOT_APPROVED": "Your host profile is not approved yet.",
+    "CANNOT_BOOK_YOURSELF": "You cannot book yourself.",
+    "TOO_LATE_TO_BOOK": "A tour must be requested at least 1 hour before it starts.",
+    "HOST_NOT_ACTIVE": "For a tour starting within 3 hours the host must be active now. Choose a later time or another host.",
+    "HOST_BUSY": "The host already has a tour at this time.",
+    "ALREADY_REQUESTED": "You already have an open request to this host for that day.",
+    "TOO_MANY_REQUESTS": "You can have at most 3 open requests for one day.",
+    "PAYMENT_DECLINED": "The card was declined.",
+    "BOOKING_NOT_FOUND": "This booking was not found.",
+    "ACTION_NOT_ALLOWED": "This is no longer possible for this booking.",
+    "BOOKING_CHANGED": "The booking has just changed. Have another look.",
+    "ALREADY_PAID_OUT": "The payout has already been sent.",
+    "COMPLAINT_NOT_FOUND": "This complaint was not found.",
+    "ALREADY_RESOLVED": "This complaint has already been decided.",
+    "NOT_PENDING": "This profile is not waiting for review."
+  },
+  "footer": {
+    "tagline": "Discover the cities of Uzbekistan as if you were visiting a close friend who lives there. No memorised scripts, just what you care about.",
+    "cities": "Cities",
+    "company": "Meezbon",
+    "payments": "We accept",
+    "escrowNote": "Your money stays with the platform and reaches the host only after the tour."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "mezbon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @mezbon/shared && concurrently -n shared,api,web -c gray,green,blue \"npm run dev -w @mezbon/shared\" \"npm run start:dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w @mezbon/shared && npm run build -w api && npm run build -w web",
+    "test": "npm run build -w @mezbon/shared && npm test -w @mezbon/shared && npm test -w api",
+    "test:e2e": "npm run build -w @mezbon/shared && npm run test:e2e -w api",
+    "lint": "npm run lint -w api && npm run lint -w web",
+    "typecheck": "npm run typecheck -w @mezbon/shared && npm run typecheck -w api && npm run typecheck -w web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w api",
+    "db:seed": "npm run db:seed -w api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
