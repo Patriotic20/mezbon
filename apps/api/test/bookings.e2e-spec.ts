@@ -112,6 +112,12 @@ describe('becoming a host', () => {
     expect(renewed.body.user.firstName).toBe('Emma');
     expect(String(renewed.headers['set-cookie'])).toContain('mz_access=');
 
+    // The token for the WebSocket is not a way into the REST API.
+    const access = cookies.find((c) => c.startsWith('mz_access='))?.split(';')[0] ?? '';
+    const { token } = (await t.agent().get('/auth/socket-token').set('Cookie', access).expect(200)).body;
+    await t.agent().get('/me').set('Authorization', `Bearer ${token}`).expect(401);
+    await t.agent().get('/auth/socket-token').expect(401);
+
     // A refresh token is not accepted where an access token is expected.
     await t.agent().get('/me').set('Cookie', refresh.replace('mz_refresh=', 'mz_access=')).expect(401);
     await t.agent().get('/auth/session').set('Cookie', 'mz_refresh=not-a-token').expect(200, { user: null });

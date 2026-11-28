@@ -1,0 +1,20 @@
+.git
+.github
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+
+# local configuration and secrets never go into an image
+**/.env
+**/.env.*
+!**/.env.example
+
+apps/api/uploads
+apps/api/uploads-test
+apps/api/src/generated
+
+*.docx
+*.md
+.playwright-mcp

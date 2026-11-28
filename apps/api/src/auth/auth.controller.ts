@@ -56,6 +56,12 @@ export class AuthController {
     return { user: await this.users.me(userId) };
   }
 
+  /** A short-lived token for opening the WebSocket; see TokensService. */
+  @Get('socket-token')
+  async socketToken(@CurrentUser() user: AuthUser) {
+    return { token: await this.tokens.sign(user.id, 'socket') };
+  }
+
   @Public()
   @Post('refresh')
   @HttpCode(200)

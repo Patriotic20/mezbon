@@ -9,10 +9,13 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 
 // Deliberately not a common password: Chrome blocks the page with a "change your password"
 // warning after signing in with one that appears in breach lists (e.g. `password123`).
-const PASSWORD = 'Mezbon-demo-7Q4x';
+const LOCAL_PASSWORD = 'Mezbon-demo-7Q4x';
+const PASSWORD = process.env['SEED_PASSWORD'] || LOCAL_PASSWORD;
 
-if (process.env['NODE_ENV'] === 'production') {
-  throw new Error('The seed creates accounts with a known password and refuses to run in production.');
+// The local password is published in the README. On a deployed demo the seed
+// only runs with a private one, or anyone could sign in as the demo admin.
+if (process.env['NODE_ENV'] === 'production' && !process.env['SEED_PASSWORD']) {
+  throw new Error('In production the seed needs SEED_PASSWORD: it refuses to create accounts with the published demo password.');
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }) });
@@ -172,7 +175,8 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`Seeded 1 admin, 1 guest and ${HOSTS.length} hosts. Password for all of them: ${PASSWORD}`);
+  const shown = PASSWORD === LOCAL_PASSWORD ? PASSWORD : 'the value of SEED_PASSWORD';
+  console.log(`Seeded 1 admin, 1 guest and ${HOSTS.length} hosts. Password for all of them: ${shown}`);
   console.log('  admin@mezbon.local · guest@mezbon.local · aziz@mezbon.local (host)');
 }
 

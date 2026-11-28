@@ -8,8 +8,16 @@ export const REFRESH_COOKIE = 'mz_refresh';
 
 const ACCESS_TTL_S = 15 * 60;
 const REFRESH_TTL_S = 30 * 24 * 60 * 60;
+const SOCKET_TTL_S = 5 * 60;
 
-type TokenType = 'access' | 'refresh';
+/**
+ * `access` and `refresh` live in httpOnly cookies. `socket` is handed to the page's
+ * script so it can open the WebSocket on the API's own domain, where the cookies
+ * are not sent; it is short-lived and accepted nowhere else.
+ */
+type TokenType = 'access' | 'refresh' | 'socket';
+
+const TTL_S: Record<TokenType, number> = { access: ACCESS_TTL_S, refresh: REFRESH_TTL_S, socket: SOCKET_TTL_S };
 
 @Injectable()
 export class TokensService {
@@ -24,7 +32,7 @@ export class TokensService {
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(userId)
       .setIssuedAt()
-      .setExpirationTime(`${type === 'access' ? ACCESS_TTL_S : REFRESH_TTL_S}s`)
+      .setExpirationTime(`${TTL_S[type]}s`)
       .sign(this.key);
   }
 

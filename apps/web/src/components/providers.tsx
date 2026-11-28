@@ -22,7 +22,18 @@ function Realtime() {
 
   useEffect(() => {
     if (!userId) return;
-    const socket = io(SOCKET_URL, { withCredentials: true, transports: ["websocket"] });
+    const socket = io(SOCKET_URL, {
+      withCredentials: true,
+      transports: ["websocket"],
+      // Asked for again on every (re)connection, so the token is always fresh. In
+      // production the API is on another domain and never sees the session cookie.
+      auth: (send) => {
+        api<{ token: string }>("/auth/socket-token").then(
+          ({ token }) => send({ token }),
+          () => send({}),
+        );
+      },
+    });
 
     socket.on("notification", () => void queryClient.invalidateQueries({ queryKey: ["notifications"] }));
     socket.on("booking", ({ bookingId }: { bookingId: string }) => {
@@ -34,7 +45,7 @@ function Realtime() {
         old && !old.some((m) => m.id === message.id) ? [...old, message] : old,
       );
     });
-    // The server drops a socket whose session cookie has expired: renew it, then come back.
+    // The server drops a socket it cannot authenticate: check the session is still good, then come back.
     socket.on("disconnect", (reason) => {
       if (reason !== "io server disconnect") return;
       api("/me").then(

@@ -20,11 +20,13 @@ export class RealtimeGateway implements OnGatewayConnection {
   constructor(private readonly tokens: TokensService) {}
 
   async handleConnection(client: Socket): Promise<void> {
-    const auth = client.handshake.auth as { token?: unknown };
-    const token =
-      parseCookies(client.handshake.headers.cookie)[ACCESS_COOKIE] ??
-      (typeof auth.token === 'string' ? auth.token : undefined);
-    const userId = token ? await this.tokens.verify(token, 'access') : null;
+    // Same-site (local development): the session cookie arrives with the handshake.
+    // Cross-site (the API on its own domain): the page sends a socket token instead.
+    const cookie = parseCookies(client.handshake.headers.cookie)[ACCESS_COOKIE];
+    const { token } = client.handshake.auth as { token?: unknown };
+    const userId =
+      (cookie ? await this.tokens.verify(cookie, 'access') : null) ??
+      (typeof token === 'string' ? await this.tokens.verify(token, 'socket') : null);
     if (!userId) {
       client.disconnect(true);
       return;
