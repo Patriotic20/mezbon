@@ -2,8 +2,8 @@
 
 import { BadgeCheck, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { CITY_SLUGS, DURATIONS, MAX_GROUP, tashkentDate, type BookingStatus, type HostSearchItemDto, type PublicHostDto } from "@mezbon/shared";
-import { useFormat, useNow } from "@/lib/hooks";
+import { CITY_SLUGS, DURATIONS, MAX_GROUP, tashkentDate, type BookingStatus, type PublicHostDto } from "@mezbon/shared";
+import { useNow } from "@/lib/hooks";
 import { AppLink, Badge, Chip, Field, Input, Select, Stars, Stepper, type Tone } from "./app-ui";
 
 /** Today's date in Tashkent, known only in the browser (empty during server rendering). */
@@ -153,14 +153,17 @@ export function HostPortrait({ host, className }: { host: Pick<PublicHostDto, "f
 }
 
 /** A host in a list: the portrait leads, the facts sit on glass over it. */
-export function HostCard({ host, query, from = false }: { host: HostSearchItemDto; query: string; from?: boolean }) {
+/**
+ * `price` is a ready label ("$72.45", "from $30"). The price is the same with
+ * every host, so the card only repeats what the page already states.
+ */
+export function HostCard({ host, query, price }: { host: PublicHostDto; query: string; price?: string }) {
   const t = useTranslations();
-  const format = useFormat();
   return (
     <li className="group flex flex-col">
       <AppLink href={`/hosts/${host.id}${query ? `?${query}` : ""}`} className="relative block aspect-[4/5] overflow-hidden rounded-3xl text-white">
         <HostPortrait host={host} className="transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-        <span className="glass absolute right-3 top-3 rounded-full px-3.5 py-1.5 text-sm font-semibold tabular-nums">{from ? t("hosts.priceFrom", { price: format.usd(host.price.totalCents) }) : format.usd(host.price.totalCents)}</span>
+        {price && <span className="glass absolute right-3 top-3 rounded-full px-3.5 py-1.5 text-sm font-semibold tabular-nums">{price}</span>}
         {host.activeNow && <ActiveNowBadge className="absolute left-3 top-3" />}
         <span className="glass absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[18px] px-4 py-3">
           <span className="min-w-0">
@@ -184,10 +187,7 @@ export function HostCard({ host, query, from = false }: { host: HostSearchItemDt
       </AppLink>
       <p className="mt-4 line-clamp-2 leading-snug text-ink">{host.bio}</p>
       <p className="mt-2 text-sm text-muted-foreground">{host.languages.map((l) => (t.has(`languages.${l.code}`) ? t(`languages.${l.code}`) : l.code)).join(", ")}</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {t(`hosts.${host.expenseMode}`)}
-        {host.avgResponseMinutes !== null && ` · ${t("hosts.responds", { minutes: Math.max(1, host.avgResponseMinutes) })}`}
-      </p>
+      {host.avgResponseMinutes !== null && <p className="mt-1 text-sm text-muted-foreground">{t("hosts.responds", { minutes: Math.max(1, host.avgResponseMinutes) })}</p>}
     </li>
   );
 }

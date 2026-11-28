@@ -78,22 +78,14 @@ export function BookingForm({ host }: { host: PublicHostDto }) {
 
         {q && (
           <dl className="space-y-1 rounded-xl bg-sand-100 p-4 text-sm">
-            <div className="flex justify-between">
-              <dt>{t("bookingForm.tour")}</dt>
-              <dd className="font-medium">{format.usd(q.price.tourCents)}</dd>
-            </div>
-            {q.price.extrasCents > 0 && (
-              <div className="flex justify-between">
-                <dt>{t("bookingForm.extras")}</dt>
-                <dd className="font-medium">{format.usd(q.price.extrasCents)}</dd>
-              </div>
-            )}
-            <div className="flex justify-between border-t border-sand-300 pt-2 text-base font-bold text-brand-900">
+            <div className="flex items-baseline justify-between text-base font-bold text-brand-900">
               <dt>{t("common.total")}</dt>
-              <dd>{format.usd(q.price.totalCents)}</dd>
+              <dd className="font-display text-2xl tabular-nums">{format.usd(q.price.totalCents)}</dd>
             </div>
             <p className="text-xs text-slate-500">{t("bookingForm.inUzs", { amount: format.uzs(q.price.totalUzs) })}</p>
-            <p className="pt-1 text-xs text-slate-600">{t(`hosts.${q.expenseMode}_hint`)}</p>
+            <p className="pt-1 text-xs text-slate-600">
+              {t("bookingForm.samePrice")} {t("bookingForm.costsNote")}
+            </p>
           </dl>
         )}
 

@@ -7,7 +7,6 @@ import type {
   BookingStatus,
   CitySlug,
   ComplaintStatus,
-  ExpenseMode,
   Gender,
   LanguageLevel,
   NotificationType,
@@ -53,9 +52,6 @@ export interface HostProfileDto {
   ratingCount: number;
   activeNowUntil: string | null;
   payoutCardLast4: string | null;
-  priceModifierPct: number;
-  expenseMode: ExpenseMode;
-  extrasPerPersonCents: number;
 }
 
 export interface MeDto {
@@ -83,17 +79,12 @@ export interface PublicHostDto extends PublicPersonDto {
   ratingCount: number;
   avgResponseMinutes: number | null;
   activeNow: boolean;
-  expenseMode: ExpenseMode;
-  extrasPerPersonCents: number;
-  priceModifierPct: number;
-}
-
-export interface HostSearchItemDto extends PublicHostDto {
-  price: PriceBreakdown;
 }
 
 export interface HostSearchDto {
-  items: HostSearchItemDto[];
+  items: PublicHostDto[];
+  /** The price of the tour searched for. It is the same with every host. */
+  price: PriceBreakdown;
   total: number;
   page: number;
   pageSize: number;
@@ -101,7 +92,6 @@ export interface HostSearchDto {
 
 export interface QuoteDto {
   price: PriceBreakdown;
-  expenseMode: ExpenseMode;
   respondBy: string | null;
   bookable: boolean;
   reason: 'TOO_LATE_TO_BOOK' | 'HOST_NOT_ACTIVE' | 'HOST_BUSY' | null;
@@ -135,11 +125,8 @@ export interface BookingDto {
   infants: number;
   meetingPoint: string;
   note: string | null;
-  expenseMode: ExpenseMode;
   city: string | null;
   price: {
-    tourCents: number;
-    extrasCents: number;
     totalCents: number;
     totalUzs: number;
     uzsPerUsd: number;

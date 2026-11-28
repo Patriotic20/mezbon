@@ -32,8 +32,6 @@ interface HostSeed {
   bio: string;
   interests: string[];
   languages: [string, Level][];
-  priceModifierPct?: number;
-  allInclusiveCents?: number;
   status?: 'APPROVED' | 'PENDING';
   /** A demo portrait from the web app's public/images/hosts. Real hosts upload their own. */
   photo: string;
@@ -63,8 +61,6 @@ const HOSTS: HostSeed[] = [
     bio: 'I teach French and love the Siab bazaar. We can taste our way through it and finish with tea at my favourite chaikhana.',
     interests: ['bazaars', 'cooking', 'textiles'],
     languages: [['uz', 'NATIVE'], ['fr', 'FLUENT'], ['en', 'CONVERSATIONAL']],
-    priceModifierPct: 10,
-    allInclusiveCents: 1200,
   },
   {
     email: 'jamshid@mezbon.local',
@@ -77,7 +73,6 @@ const HOSTS: HostSeed[] = [
     bio: 'Third-generation coppersmith. Come and see the workshops of the old city, and try the hammer yourself if you like.',
     interests: ['crafts', 'history', 'tea'],
     languages: [['uz', 'NATIVE'], ['tg', 'NATIVE'], ['ru', 'FLUENT'], ['en', 'CONVERSATIONAL']],
-    priceModifierPct: -15,
   },
   {
     email: 'malika@mezbon.local',
@@ -102,7 +97,6 @@ const HOSTS: HostSeed[] = [
     bio: 'I grew up inside Ichan-Kala. Sunrise from the walls, the quiet lanes behind the minarets, and dinner with my family if you wish.',
     interests: ['history', 'sunrise walks', 'family dinner'],
     languages: [['uz', 'NATIVE'], ['ru', 'FLUENT'], ['de', 'CONVERSATIONAL']],
-    allInclusiveCents: 1500,
   },
   {
     email: 'nodira@mezbon.local',
@@ -150,9 +144,6 @@ async function main(): Promise<void> {
       verificationStatus: host.status ?? 'APPROVED',
       payoutCardToken: 'mock_card_seed',
       payoutCardLast4: String(1000 + i),
-      priceModifierPct: host.priceModifierPct ?? 0,
-      expenseMode: host.allInclusiveCents ? 'ALL_INCLUSIVE' : 'WALK_ONLY',
-      extrasPerPersonCents: host.allInclusiveCents ?? 0,
     } as const;
 
     await prisma.user.upsert({

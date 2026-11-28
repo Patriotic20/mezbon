@@ -49,7 +49,7 @@ function HostsTab() {
               </p>
               <p className="mt-2 whitespace-pre-line text-slate-800">{host.hostProfile?.bio}</p>
               <p className="mt-2 text-slate-600">
-                {t(`hosts.${host.hostProfile?.expenseMode ?? "WALK_ONLY"}`)} · {host.hostProfile?.priceModifierPct}% · •••• {host.hostProfile?.payoutCardLast4}
+                {t("host.cardSaved", { last4: host.hostProfile?.payoutCardLast4 ?? "—" })}
               </p>
             </div>
           </div>

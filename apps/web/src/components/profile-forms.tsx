@@ -5,12 +5,9 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import {
   CITY_SLUGS,
-  EXPENSE_MODES,
   GENDERS,
-  HOST_MODIFIER_LIMIT_PCT,
   LANGUAGE_CODES,
   LANGUAGE_LEVELS,
-  type ExpenseMode,
   type Gender,
   type LanguageDto,
   type LanguageLevel,
@@ -18,7 +15,7 @@ import {
 } from "@mezbon/shared";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/hooks";
-import { Alert, Avatar, Badge, Button, Field, Input, Range, Select, Textarea } from "./app-ui";
+import { Alert, Avatar, Badge, Button, Field, Input, Select, Textarea } from "./app-ui";
 
 /** Saves through the API and puts the returned profile straight into the cache. */
 function useSaveMe<Vars>(request: (vars: Vars) => Promise<MeDto>) {
@@ -220,9 +217,6 @@ export function HostProfileForm({ me }: { me: MeDto }) {
   const [instagram, setInstagram] = useState(p?.instagram ?? "");
   const [telegram, setTelegram] = useState(p?.telegram ?? "");
   const [whatsapp, setWhatsapp] = useState(p?.whatsapp ?? "");
-  const [modifier, setModifier] = useState(p?.priceModifierPct ?? 0);
-  const [expenseMode, setExpenseMode] = useState<ExpenseMode>(p?.expenseMode ?? "WALK_ONLY");
-  const [extras, setExtras] = useState(p ? String(p.extrasPerPersonCents / 100) : "0");
 
   const save = useSaveMe(() =>
     api<MeDto>("/me/host-profile", {
@@ -234,9 +228,6 @@ export function HostProfileForm({ me }: { me: MeDto }) {
         instagram,
         telegram,
         whatsapp,
-        priceModifierPct: modifier,
-        expenseMode,
-        extrasPerPersonCents: expenseMode === "ALL_INCLUSIVE" ? Math.round(Number(extras) * 100) || 0 : 0,
       },
     }),
   );
@@ -274,24 +265,7 @@ export function HostProfileForm({ me }: { me: MeDto }) {
       </div>
       <p className="-mt-2 text-xs text-slate-500">{t("host.contactsHint")}</p>
 
-      <Field label={t("host.priceModifier", { value: `${modifier > 0 ? "+" : ""}${modifier}%` })} hint={t("host.priceModifierHint")}>
-        <Range min={-HOST_MODIFIER_LIMIT_PCT} max={HOST_MODIFIER_LIMIT_PCT} step={5} value={modifier} onChange={(e) => setModifier(Number(e.target.value))} />
-      </Field>
-
-      <Field label={t("host.expenseMode")} hint={t(`hosts.${expenseMode}_hint`)}>
-        <Select value={expenseMode} onChange={(e) => setExpenseMode(e.target.value as ExpenseMode)}>
-          {EXPENSE_MODES.map((mode) => (
-            <option key={mode} value={mode}>
-              {t(`hosts.${mode}`)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      {expenseMode === "ALL_INCLUSIVE" && (
-        <Field label={t("host.extras")} hint={t("host.extrasHint")}>
-          <Input type="number" inputMode="decimal" min={0} max={500} step="0.5" value={extras} onChange={(e) => setExtras(e.target.value)} />
-        </Field>
-      )}
+      <p className="rounded-2xl bg-ink/5 px-4 py-3 text-sm leading-relaxed text-ink">{t("host.priceNote")}</p>
 
       <Saved mutation={save} />
       <Button type="submit" loading={save.isPending}>

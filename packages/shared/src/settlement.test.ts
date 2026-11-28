@@ -3,36 +3,29 @@ import { HOUR_MS } from './constants.js';
 import { maskContacts } from './contacts.js';
 import { calcSettlement, guestCancelKind, type SettlementKind } from './settlement.js';
 
-const paid = { tourCents: 8400, extrasCents: 0 };
+const PAID = 8400;
 
 describe('calcSettlement', () => {
   it('pays the host 70% after a completed tour', () => {
-    expect(calcSettlement('COMPLETED', paid)).toEqual({ refundCents: 0, hostCents: 5880, platformCents: 2520 });
+    expect(calcSettlement('COMPLETED', PAID)).toEqual({ refundCents: 0, hostCents: 5880, platformCents: 2520 });
   });
 
   it('refunds everything when the guest cancels 24 hours ahead', () => {
-    expect(calcSettlement('GUEST_CANCEL_EARLY', paid)).toEqual({ refundCents: 8400, hostCents: 0, platformCents: 0 });
+    expect(calcSettlement('GUEST_CANCEL_EARLY', PAID)).toEqual({ refundCents: 8400, hostCents: 0, platformCents: 0 });
   });
 
   it('refunds half on a late cancellation and gives the host 70% of the rest', () => {
-    expect(calcSettlement('GUEST_CANCEL_LATE', paid)).toEqual({ refundCents: 4200, hostCents: 2940, platformCents: 1260 });
+    expect(calcSettlement('GUEST_CANCEL_LATE', PAID)).toEqual({ refundCents: 4200, hostCents: 2940, platformCents: 1260 });
   });
 
   it('refunds nothing when the guest does not show up', () => {
-    expect(calcSettlement('GUEST_NO_SHOW', paid)).toEqual({ refundCents: 0, hostCents: 5880, platformCents: 2520 });
+    expect(calcSettlement('GUEST_NO_SHOW', PAID)).toEqual({ refundCents: 0, hostCents: 5880, platformCents: 2520 });
   });
 
   it('refunds everything when the host cancels, does not show up, declines or is too late', () => {
     for (const kind of ['HOST_CANCEL', 'HOST_NO_SHOW', 'NOT_CONFIRMED'] as const) {
-      expect(calcSettlement(kind, paid)).toEqual({ refundCents: 8400, hostCents: 0, platformCents: 0 });
+      expect(calcSettlement(kind, PAID)).toEqual({ refundCents: 8400, hostCents: 0, platformCents: 0 });
     }
-  });
-
-  it('gives "all inclusive" extras to the host only if the tour took place', () => {
-    const withExtras = { tourCents: 3000, extrasCents: 1000 };
-    expect(calcSettlement('COMPLETED', withExtras)).toEqual({ refundCents: 0, hostCents: 3100, platformCents: 900 });
-    expect(calcSettlement('GUEST_NO_SHOW', withExtras)).toEqual({ refundCents: 1000, hostCents: 2100, platformCents: 900 });
-    expect(calcSettlement('GUEST_CANCEL_LATE', withExtras)).toEqual({ refundCents: 2500, hostCents: 1050, platformCents: 450 });
   });
 
   it('always accounts for every cent', () => {
@@ -40,11 +33,9 @@ describe('calcSettlement', () => {
       'COMPLETED', 'NOT_CONFIRMED', 'GUEST_CANCEL_EARLY', 'GUEST_CANCEL_LATE', 'GUEST_NO_SHOW', 'HOST_CANCEL', 'HOST_NO_SHOW',
     ];
     for (const kind of kinds) {
-      for (const tourCents of [3000, 3623, 7981, 17_679]) {
-        for (const extrasCents of [0, 1, 999]) {
-          const s = calcSettlement(kind, { tourCents, extrasCents });
-          expect(s.refundCents + s.hostCents + s.platformCents).toBe(tourCents + extrasCents);
-        }
+      for (const totalCents of [3000, 3623, 7981, 17_679]) {
+        const s = calcSettlement(kind, totalCents);
+        expect(s.refundCents + s.hostCents + s.platformCents).toBe(totalCents);
       }
     }
   });

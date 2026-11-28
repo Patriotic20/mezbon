@@ -77,7 +77,7 @@
     "steps": {
       "search": {
         "title": "Mezbonni tanlang",
-        "text": "Shahar, til va narx boʻyicha saralang, mehmonlar sharhlarini oʻqing."
+        "text": "Shahar va til boʻyicha saralang, mehmonlar sharhlarini oʻqing. Narx barcha mezbonlarda bir xil."
       },
       "request": {
         "title": "Soʻrov yuboring",
@@ -121,19 +121,12 @@
   "hosts": {
     "title": "Mezbon toping",
     "hostGender": "Mezbonning jinsi",
-    "maxPrice": "Narxi, $ gacha",
     "empty": "Bu soʻrov boʻyicha mezbon topilmadi. Boshqa vaqtni tanlang yoki filtrlarni kamaytiring.",
     "found": "{count} ta mezbon",
     "reviews": "{count, plural, =0 {sharhlar yoʻq} other {# ta sharh}}",
     "newHost": "Yangi mezbon",
     "activeNow": "Hozir faol",
     "responds": "~{minutes} daqiqada javob beradi",
-    "forGroup": "guruhingiz uchun",
-    "WALK_ONLY": "Faqat sayr",
-    "ALL_INCLUSIVE": "Hammasi ichida",
-    "WALK_ONLY_hint": "Chiptalar, ovqat va transportni joyida oʻzingiz toʻlaysiz, mezbonning kirish chiptasini ham.",
-    "ALL_INCLUSIVE_hint": "Chiptalar, choyxona va taksi narxga kiritilgan: joyida hech narsa toʻlamaysiz.",
-    "extrasPerPerson": "Kiritilgan xarajatlar: bir kishiga {amount}.",
     "about": "Oʻzi haqida",
     "speaks": "Gapiradigan tillari",
     "reviewsTitle": "Sharhlar",
@@ -141,7 +134,8 @@
     "verified": "Tekshirilgan mezbon",
     "priceFrom": "{price} dan",
     "filters": "Filtrlar",
-    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring."
+    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring.",
+    "priceLine": "shu sayr uchun, barcha mezbonlarda bir xil"
   },
   "bookingForm": {
     "title": "Turga soʻrov",
@@ -150,15 +144,15 @@
     "meetingPointHint": "Mehmonxonangiz oldi yoki shahar markazidagi taniqli joy.",
     "note": "Mezbonga xabar",
     "noteHint": "Nimalarni koʻrmoqchisiz? Mezbon tasdiqlamaguncha telefon raqamlar va havolalar yashiriladi.",
-    "tour": "Tur",
-    "extras": "Chiptalar, ovqat, transport",
     "inUzs": "Soʻmda yechiladi: taxminan {amount} soʻm",
     "respondBy": "Mezbon {time} gacha javob beradi.",
     "submit": "Soʻrov yuborish",
     "pickDate": "Sanani tanlang",
     "loginFirst": "Soʻrov yuborish uchun kiring",
     "payNote": "Summa hozir kartangizda band qilinadi va faqat mezbon tasdiqlaganda yechiladi. Mezbon rad etsa yoki muddatida javob bermasa, band qilingan pul qaytariladi.",
-    "testMode": "Test rejimi: toʻlov tizimi hali ulanmagan, karta kerak emas va pul yechilmaydi."
+    "testMode": "Test rejimi: toʻlov tizimi hali ulanmagan, karta kerak emas va pul yechilmaydi.",
+    "samePrice": "Narx barcha mezbonlarda bir xil.",
+    "costsNote": "Chiptalar, ovqat va transportni joyida oʻzingiz toʻlaysiz, mezbonning kirish chiptasini ham."
   },
   "status": {
     "PENDING": "Mezbon javobi kutilmoqda",
@@ -187,7 +181,6 @@
     "yourGuest": "Mehmoningiz",
     "when": "Qachon",
     "group": "Guruh",
-    "expenses": "Tur kunidagi xarajatlar",
     "platformFee": "Platforma komissiyasi (30%)",
     "youGet": "Siz olasiz",
     "refunded": "Mehmonga qaytarildi",
@@ -348,11 +341,6 @@
     "interests": "Qiziqishlar",
     "interestsHint": "Vergul bilan: tarix, koʻcha taomlari, fotografiya.",
     "contactsHint": "Mehmonlar bu kontaktlarni faqat siz soʻrovni tasdiqlaganingizdan keyin koʻradi.",
-    "priceModifier": "Narxingiz: tavsiya etilgan narxga nisbatan {value}",
-    "priceModifierHint": "Tavsiya etilgan narxdan 30% gacha yuqori yoki past belgilashingiz mumkin.",
-    "expenseMode": "Tur davomidagi xarajatlar",
-    "extras": "Bir kishiga kiritilgan xarajatlar, $",
-    "extrasHint": "Chiptalar, choyxona, taksi. Sizga toʻliq, komissiyasiz qaytariladi.",
     "cardNumber": "Uzcard yoki Humo karta raqami",
     "cardHint": "Ulushingiz shu kartaga oʻtkaziladi. Biz faqat token va oxirgi 4 raqamni saqlaymiz.",
     "cardSaved": "Karta •••• {last4}",
@@ -366,7 +354,8 @@
       "birthYear": "tugʻilgan yil",
       "languages": "tillar",
       "payoutCard": "toʻlov kartasi"
-    }
+    },
+    "priceNote": "Narxni siz belgilamaysiz: u faqat sayr davomiyligi, guruh kattaligi va mavsumga bogʻliq, siz esa uning 70% ini olasiz."
   },
   "dashboard": {
     "title": "Mezbon kabineti",

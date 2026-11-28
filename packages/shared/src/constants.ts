@@ -13,9 +13,6 @@ export const LANGUAGE_CODES = [
 ] as const;
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
-export const EXPENSE_MODES = ['WALK_ONLY', 'ALL_INCLUSIVE'] as const;
-export type ExpenseMode = (typeof EXPENSE_MODES)[number];
-
 export const VERIFICATION_STATUSES = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED'] as const;
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
 

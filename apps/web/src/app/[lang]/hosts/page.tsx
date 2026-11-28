@@ -6,10 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GENDERS, LANGUAGE_CODES, type HostSearchDto } from "@mezbon/shared";
-import { Alert, Button, Card, cx, Empty, Field, Input, Page, Select, Skeleton } from "@/components/app-ui";
+import { Alert, Button, Card, cx, Empty, Field, Page, Select, Skeleton } from "@/components/app-ui";
 import { CityChips, HostCard, TourFields, tourFromParams, tourToParams } from "@/components/host-bits";
 import { api, tashkentInstant } from "@/lib/api";
-import { useErrorText, useHref } from "@/lib/hooks";
+import { useErrorText, useFormat, useHref } from "@/lib/hooks";
 
 export default function HostsPage() {
   const t = useTranslations();
@@ -17,6 +17,7 @@ export default function HostsPage() {
   const router = useRouter();
   const toHref = useHref();
   const errorText = useErrorText();
+  const format = useFormat();
   // On a phone the filters start folded away, so the hosts are what the page opens on.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -24,7 +25,6 @@ export default function HostsPage() {
   const tour = tourFromParams(params);
   const language = params.get("language") ?? "";
   const gender = params.get("gender") ?? "";
-  const maxPrice = params.get("maxPrice") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
   const startAt = tashkentInstant(tour.date, tour.time);
 
@@ -51,7 +51,6 @@ export default function HostsPage() {
           children: tour.children,
           language,
           gender,
-          maxPriceCents: maxPrice ? Math.round(Number(maxPrice) * 100) : undefined,
           page,
         },
       }),
@@ -59,6 +58,7 @@ export default function HostsPage() {
   });
 
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
+  const price = data ? format.usd(data.price.totalCents) : "";
   const carry = tourToParams(tour).toString();
 
   return (
@@ -93,9 +93,6 @@ export default function HostsPage() {
                 ))}
               </Select>
             </Field>
-            <Field label={t("hosts.maxPrice")}>
-              <Input type="number" inputMode="numeric" min={1} placeholder="100" value={maxPrice} onChange={(e) => update({ maxPrice: e.target.value })} />
-            </Field>
           </Card>
         </div>
 
@@ -112,10 +109,16 @@ export default function HostsPage() {
             <Empty title={t("hosts.empty")} />
           ) : (
             <>
-              <p className="mb-6 text-muted-foreground">{t("hosts.found", { count: data.total })}</p>
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <p className="text-muted-foreground">{t("hosts.found", { count: data.total })}</p>
+                {/* One price for the tour chosen in the filters, whoever the host is. */}
+                <p className="text-ink">
+                  <span className="font-display text-2xl font-bold tabular-nums">{price}</span> <span className="text-muted-foreground">{t("hosts.priceLine")}</span>
+                </p>
+              </div>
               <ul className={cx("grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3", isPlaceholderData && "opacity-60")}>
                 {data.items.map((host) => (
-                  <HostCard key={host.id} host={host} query={carry} />
+                  <HostCard key={host.id} host={host} query={carry} price={price} />
                 ))}
               </ul>
               {pages > 1 && (

@@ -34,11 +34,6 @@ enum VerificationStatus {
   REJECTED
 }
 
-enum ExpenseMode {
-  WALK_ONLY
-  ALL_INCLUSIVE
-}
-
 enum BookingStatus {
   PENDING
   CONFIRMED
@@ -152,9 +147,6 @@ model HostProfile {
   /// Token from the payment provider. The card number itself is never stored.
   payoutCardToken      String?
   payoutCardLast4      String?
-  priceModifierPct     Int                @default(0)
-  expenseMode          ExpenseMode        @default(WALK_ONLY)
-  extrasPerPersonCents Int                @default(0)
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -176,14 +168,11 @@ model Booking {
   infants       Int           @default(0)
   meetingPoint  String
   note          String?
-  expenseMode   ExpenseMode
 
   // Price snapshot, taken when the request was sent. Money is in US cents.
+  // The price depends on the length, the group and the season, never on the host.
   baseCents        Int
   seasonPct        Int
-  hostModifierPct  Int
-  tourCents        Int
-  extrasCents      Int
   totalCents       Int
   platformFeeCents Int
   hostShareCents   Int

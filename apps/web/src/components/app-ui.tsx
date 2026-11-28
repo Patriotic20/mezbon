@@ -200,12 +200,6 @@ export function Textarea({ className, id, ...props }: ComponentProps<typeof UiTe
   return <UiTextarea id={id ?? fieldId} className={cn(CONTROL, "h-auto min-h-28 py-3", className)} {...props} />;
 }
 
-/** A slider. shadcn's Slider is Radix-based; the native one is enough here and needs no extra code. */
-export function Range({ className, id, ...props }: Omit<ComponentProps<"input">, "type">) {
-  const fieldId = useFieldId();
-  return <input type="range" id={id ?? fieldId} className={cn("h-11 w-full accent-brand", className)} {...props} />;
-}
-
 /** The platform's own picker, which is what works best on a phone. */
 export function Select({ className, id, ...props }: Omit<ComponentProps<typeof NativeSelect>, "size">) {
   const fieldId = useFieldId();

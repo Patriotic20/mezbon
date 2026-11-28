@@ -15,7 +15,7 @@ describe('calcPrice', () => {
     row.forEach((usd, i) => {
       it(`${hours} h, ${i + 1} adult(s) = $${usd}`, () => {
         const price = calcPrice({ durationHours: Number(hours), adults: i + 1 });
-        expect(price.tourCents).toBe(Math.round(usd * 100));
+        expect(price.totalCents).toBe(Math.round(usd * 100));
       });
     });
   }
@@ -29,26 +29,22 @@ describe('calcPrice', () => {
   });
 
   it('charges half the base price per child', () => {
-    expect(calcPrice({ durationHours: 2, adults: 1, children: 1 }).tourCents).toBe(4500);
+    expect(calcPrice({ durationHours: 2, adults: 1, children: 1 }).totalCents).toBe(4500);
   });
 
-  it('applies the season, then the host adjustment, to the base price', () => {
-    const price = calcPrice({ durationHours: 2, adults: 2, seasonPct: 15, hostModifierPct: -30 });
-    expect(price.adjustedBaseCents).toBe(2415); // 30.00 * 1.15 * 0.70
-    expect(price.tourCents).toBe(3623); // 24.15 * 1.5, rounded
+  it('applies the season to the base price', () => {
+    const autumn = calcPrice({ durationHours: 2, adults: 2, seasonPct: 15 });
+    expect(autumn.adjustedBaseCents).toBe(3450); // 30.00 * 1.15
+    expect(autumn.totalCents).toBe(5175); // 34.50 * 1.5
+    expect(calcPrice({ durationHours: 2, adults: 2, seasonPct: -15 }).totalCents).toBe(3825); // 25.50 * 1.5
   });
 
-  it('keeps "all inclusive" extras out of the commission', () => {
-    const price = calcPrice({ durationHours: 2, adults: 1, extrasCents: 1000 });
-    expect(price.totalCents).toBe(4000);
-    expect(price.platformFeeCents).toBe(900);
-    expect(price.hostPayoutCents).toBe(3100);
-  });
-
-  it('always splits the tour price without losing a cent', () => {
-    for (let mod = -30; mod <= 30; mod++) {
-      const p = calcPrice({ durationHours: 3, adults: 3, children: 1, seasonPct: 15, hostModifierPct: mod });
-      expect(p.hostShareCents + p.platformFeeCents).toBe(p.tourCents);
+  it('always splits the price without losing a cent', () => {
+    for (const seasonPct of [-15, 0, 15]) {
+      for (let adults = 1; adults <= 4; adults++) {
+        const p = calcPrice({ durationHours: 3, adults, children: 2, seasonPct });
+        expect(p.hostShareCents + p.platformFeeCents).toBe(p.totalCents);
+      }
     }
   });
 
@@ -61,7 +57,6 @@ describe('calcPrice', () => {
     expect(() => calcPrice({ durationHours: 7, adults: 1 })).toThrow('INVALID_DURATION');
     expect(() => calcPrice({ durationHours: 2, adults: 0, children: 1 })).toThrow('NO_ADULTS');
     expect(() => calcPrice({ durationHours: 2, adults: 1.5 })).toThrow('INVALID_COUNT');
-    expect(() => calcPrice({ durationHours: 2, adults: 1, hostModifierPct: 31 })).toThrow('INVALID_MODIFIER');
   });
 });
 

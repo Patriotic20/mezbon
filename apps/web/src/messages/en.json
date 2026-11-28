@@ -77,7 +77,7 @@
     "steps": {
       "search": {
         "title": "Choose a host",
-        "text": "Filter by city, language and price, and read what guests say."
+        "text": "Filter by city and language, and read what guests say. The price is the same with every host."
       },
       "request": {
         "title": "Send a request",
@@ -121,19 +121,12 @@
   "hosts": {
     "title": "Find a host",
     "hostGender": "Host’s gender",
-    "maxPrice": "Price up to, $",
     "empty": "No hosts match this search. Try another time or fewer filters.",
     "found": "{count, plural, one {# host} other {# hosts}}",
     "reviews": "{count, plural, =0 {no reviews} one {# review} other {# reviews}}",
     "newHost": "New host",
     "activeNow": "Active now",
     "responds": "answers in ~{minutes} min",
-    "forGroup": "for your group",
-    "WALK_ONLY": "Walk only",
-    "ALL_INCLUSIVE": "All inclusive",
-    "WALK_ONLY_hint": "Tickets, food and transport are paid by you on the spot, including the host’s entry tickets.",
-    "ALL_INCLUSIVE_hint": "Tickets, a tea house stop and taxis are included in the price: you pay nothing on the spot.",
-    "extrasPerPerson": "Included costs: {amount} per person.",
     "about": "About",
     "speaks": "Speaks",
     "reviewsTitle": "Reviews",
@@ -141,7 +134,8 @@
     "verified": "Verified host",
     "priceFrom": "from {price}",
     "filters": "Filters",
-    "lead": "Choose the person who will show you the city through their own eyes, and send them a request."
+    "lead": "Choose the person who will show you the city through their own eyes, and send them a request.",
+    "priceLine": "for this walk, the same with every host"
   },
   "bookingForm": {
     "title": "Request a tour",
@@ -150,15 +144,15 @@
     "meetingPointHint": "Your hotel entrance or a well-known place in the centre.",
     "note": "Message to the host",
     "noteHint": "What would you like to see? Phone numbers and links are hidden until the host confirms.",
-    "tour": "Tour",
-    "extras": "Tickets, food, transport",
     "inUzs": "Charged in so’m: about {amount} UZS",
     "respondBy": "The host will answer by {time}.",
     "submit": "Send request",
     "pickDate": "Choose a date",
     "loginFirst": "Log in to send a request",
     "payNote": "The amount is held on your card now and charged only when the host confirms. If they decline or do not answer in time, the hold is released.",
-    "testMode": "Test mode: no payment system is connected yet, so no card is needed and nothing is charged."
+    "testMode": "Test mode: no payment system is connected yet, so no card is needed and nothing is charged.",
+    "samePrice": "The price is the same with every host.",
+    "costsNote": "Tickets, food and transport are paid by you on the spot, including the host’s entry tickets."
   },
   "status": {
     "PENDING": "Waiting for the host",
@@ -187,7 +181,6 @@
     "yourGuest": "Your guest",
     "when": "When",
     "group": "Group",
-    "expenses": "Costs on the day",
     "platformFee": "Platform fee (30%)",
     "youGet": "You receive",
     "refunded": "Refunded to the guest",
@@ -348,11 +341,6 @@
     "interests": "Interests",
     "interestsHint": "Separated by commas: history, street food, photography.",
     "contactsHint": "Guests see these contacts only after you confirm their request.",
-    "priceModifier": "Your price: {value} from the recommended one",
-    "priceModifierHint": "You can go up to 30% above or below the recommended price.",
-    "expenseMode": "Costs during the tour",
-    "extras": "Included costs per person, $",
-    "extrasHint": "Tickets, tea house, taxi. Returned to you in full, with no commission.",
     "cardNumber": "Uzcard or Humo card number",
     "cardHint": "Your share is paid to this card. We keep only a token and the last 4 digits.",
     "cardSaved": "Card •••• {last4}",
@@ -366,7 +354,8 @@
       "birthYear": "year of birth",
       "languages": "languages",
       "payoutCard": "payout card"
-    }
+    },
+    "priceNote": "You do not set a price: it depends only on the length of the walk, the size of the group and the season, and you receive 70% of it."
   },
   "dashboard": {
     "title": "Host dashboard",

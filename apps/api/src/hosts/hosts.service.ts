@@ -18,7 +18,7 @@ import type { HostProfile, Prisma } from '../generated/prisma/client.js';
 import { PaymentsService } from '../payments/payments.service.js';
 
 const PAGE_SIZE = 12;
-/** Search prices every candidate in memory; fine while a city has tens of hosts, not thousands. */
+/** Search ranks every candidate in memory; fine while a city has tens of hosts, not thousands. */
 const MAX_CANDIDATES = 500;
 
 const HOST_SELECT = {
@@ -46,16 +46,9 @@ export class HostsService {
     private readonly payments: PaymentsService,
   ) {}
 
-  /** What this host charges for the given tour. Used for search results, quotes and bookings alike. */
-  priceFor(profile: HostProfile, group: TourGroup, startAt: Date): PriceBreakdown {
-    const people = group.adults + group.children;
-    return calcPrice({
-      ...group,
-      seasonPct: seasonPctForDate(startAt),
-      hostModifierPct: profile.priceModifierPct,
-      extrasCents: profile.expenseMode === 'ALL_INCLUSIVE' ? profile.extrasPerPersonCents * people : 0,
-      uzsPerUsd: this.config.uzsPerUsd,
-    });
+  /** What the given tour costs, with any host. Used for search results, quotes and bookings alike. */
+  priceFor(group: TourGroup, startAt: Date): PriceBreakdown {
+    return calcPrice({ ...group, seasonPct: seasonPctForDate(startAt), uzsPerUsd: this.config.uzsPerUsd });
   }
 
   isActiveNow(profile: Pick<HostProfile, 'activeNowUntil'>, now: Date): boolean {
@@ -82,9 +75,6 @@ export class HostsService {
       ratingCount: p.ratingCount,
       avgResponseMinutes: p.responseCount > 0 ? Math.round(p.responseTotalMinutes / p.responseCount) : null,
       activeNow: this.isActiveNow(p, now),
-      expenseMode: p.expenseMode,
-      extrasPerPersonCents: p.expenseMode === 'ALL_INCLUSIVE' ? p.extrasPerPersonCents : 0,
-      priceModifierPct: p.priceModifierPct,
     };
   }
 
@@ -112,15 +102,15 @@ export class HostsService {
       take: MAX_CANDIDATES,
     })) as ApprovedHost[];
 
-    const priced = candidates
-      .map((host) => ({ ...this.toPublic(host, now), price: this.priceFor(host.hostProfile, input, startAt) }))
-      .filter((host) => input.maxPriceCents === undefined || host.price.totalCents <= input.maxPriceCents)
+    const hosts = candidates
+      .map((host) => this.toPublic(host, now))
       .sort((a, b) => Number(b.activeNow) - Number(a.activeNow) || b.ratingAvg - a.ratingAvg || a.id.localeCompare(b.id));
 
     const offset = (input.page - 1) * PAGE_SIZE;
     return {
-      items: priced.slice(offset, offset + PAGE_SIZE),
-      total: priced.length,
+      items: hosts.slice(offset, offset + PAGE_SIZE),
+      price: this.priceFor(input, startAt),
+      total: hosts.length,
       page: input.page,
       pageSize: PAGE_SIZE,
     };
@@ -159,7 +149,6 @@ export class HostsService {
       instagram: input.instagram ?? null,
       telegram: input.telegram ?? null,
       whatsapp: input.whatsapp ?? null,
-      extrasPerPersonCents: input.expenseMode === 'ALL_INCLUSIVE' ? input.extrasPerPersonCents : 0,
     };
     await this.prisma.$transaction([
       this.prisma.hostProfile.upsert({ where: { userId }, create: { userId, ...data }, update: data }),

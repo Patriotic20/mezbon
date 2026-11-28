@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import {
   CITY_SLUGS,
-  EXPENSE_MODES,
   GENDERS,
   LANGUAGE_CODES,
   LANGUAGE_LEVELS,
 } from './constants.js';
-import { DURATIONS, HOST_MODIFIER_LIMIT_PCT, MAX_GROUP } from './pricing.js';
+import { DURATIONS, MAX_GROUP } from './pricing.js';
 
 const name = z.string().trim().min(1).max(80);
 const optionalText = (max: number) =>
@@ -75,10 +74,6 @@ export const hostProfileSchema = z.object({
   instagram: optionalText(60),
   telegram: optionalText(60),
   whatsapp: optionalText(20),
-  priceModifierPct: z.number().int().min(-HOST_MODIFIER_LIMIT_PCT).max(HOST_MODIFIER_LIMIT_PCT).default(0),
-  expenseMode: z.enum(EXPENSE_MODES).default('WALK_ONLY'),
-  /** Only used with ALL_INCLUSIVE: tickets, food and taxi per person, in US cents. */
-  extrasPerPersonCents: z.number().int().min(0).max(50_000).default(0),
 });
 export type HostProfileInput = z.infer<typeof hostProfileSchema>;
 
@@ -109,7 +104,6 @@ export const hostSearchSchema = z.object({
   children: group.children,
   language: z.enum(LANGUAGE_CODES).optional(),
   gender: z.enum(GENDERS).optional(),
-  maxPriceCents: z.coerce.number().int().positive().optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
 export type HostSearchInput = z.infer<typeof hostSearchSchema>;

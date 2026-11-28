@@ -13,11 +13,6 @@ export type SettlementKind =
   | 'HOST_CANCEL'
   | 'HOST_NO_SHOW';
 
-export interface SettlementInput {
-  tourCents: number;
-  extrasCents: number;
-}
-
 export interface Settlement {
   refundCents: number;
   hostCents: number;
@@ -31,37 +26,28 @@ export function guestCancelKind(now: Date, tourStart: Date): 'GUEST_CANCEL_EARLY
     : 'GUEST_CANCEL_LATE';
 }
 
-function split(tourCents: number): { hostCents: number; platformCents: number } {
-  const platformCents = Math.round((tourCents * PLATFORM_FEE_PCT) / 100);
-  return { hostCents: tourCents - platformCents, platformCents };
+function split(cents: number): { hostCents: number; platformCents: number } {
+  const platformCents = Math.round((cents * PLATFORM_FEE_PCT) / 100);
+  return { hostCents: cents - platformCents, platformCents };
 }
 
 /**
  * Divides what the guest paid between guest, host and platform.
- * The three parts always add up to `tourCents + extrasCents`.
- *
- * "All inclusive" extras are money the host spends during the tour, so they go
- * to the host only when the tour takes place and back to the guest otherwise.
+ * The three parts always add up to `totalCents`.
  */
-export function calcSettlement(kind: SettlementKind, { tourCents, extrasCents }: SettlementInput): Settlement {
+export function calcSettlement(kind: SettlementKind, totalCents: number): Settlement {
   switch (kind) {
-    case 'COMPLETED': {
-      const { hostCents, platformCents } = split(tourCents);
-      return { refundCents: 0, hostCents: hostCents + extrasCents, platformCents };
-    }
+    case 'COMPLETED':
+    case 'GUEST_NO_SHOW':
+      return { refundCents: 0, ...split(totalCents) };
     case 'GUEST_CANCEL_LATE': {
-      const refundedTour = Math.round(tourCents / 2);
-      const { hostCents, platformCents } = split(tourCents - refundedTour);
-      return { refundCents: refundedTour + extrasCents, hostCents, platformCents };
-    }
-    case 'GUEST_NO_SHOW': {
-      const { hostCents, platformCents } = split(tourCents);
-      return { refundCents: extrasCents, hostCents, platformCents };
+      const refundCents = Math.round(totalCents / 2);
+      return { refundCents, ...split(totalCents - refundCents) };
     }
     case 'NOT_CONFIRMED':
     case 'GUEST_CANCEL_EARLY':
     case 'HOST_CANCEL':
     case 'HOST_NO_SHOW':
-      return { refundCents: tourCents + extrasCents, hostCents: 0, platformCents: 0 };
+      return { refundCents: totalCents, hostCents: 0, platformCents: 0 };
   }
 }

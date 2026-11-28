@@ -79,7 +79,7 @@ describe('becoming a host', () => {
 
     const found = await t.agent().get('/hosts?city=bukhara&durationHours=2&adults=1').expect(200);
     expect(found.body.total).toBe(1);
-    expect(found.body.items[0].price.totalCents).toBe(3000);
+    expect(found.body.price.totalCents).toBe(3000);
 
     // The public profile carries no surname and no way to reach the host directly.
     const profile = await t.agent().get(`/hosts/${queue.body[0].id}`).expect(200);
@@ -131,7 +131,7 @@ describe('request and confirmation', () => {
     // Request sent: money on hold, 3 hours to answer, contacts closed.
     let asGuest = await view(guest.agent, id);
     expect(asGuest.status).toBe('PENDING');
-    expect(asGuest.price).toEqual({ tourCents: 8400, extrasCents: 0, totalCents: 8400, totalUzs: 1_008_000, uzsPerUsd: 12_000 });
+    expect(asGuest.price).toEqual({ totalCents: 8400, totalUzs: 1_008_000, uzsPerUsd: 12_000 });
     expect(new Date(asGuest.respondBy)).toEqual(after(3 * HOUR));
     expect(asGuest.host.contacts).toBeNull();
     expect(asGuest.actions).toEqual(['cancel', 'chat']);
@@ -228,18 +228,22 @@ describe('request and confirmation', () => {
 });
 
 describe('booking rules', () => {
-  it('quotes the price with the season, the host adjustment and "all inclusive" extras', async () => {
-    const host = await t.host('Aziz', { priceModifierPct: -10, expenseMode: 'ALL_INCLUSIVE', extrasPerPersonCents: 1000 });
-    // October: autumn, +15%. Base 2 h = $30 -> 30 * 1.15 * 0.9 = $31.05; two adults = 150%.
-    const res = await t
-      .agent()
-      .post('/pricing/quote')
-      .send({ hostId: host.id, startAt: '2027-10-05T10:00:00+05:00', durationHours: 2, adults: 2 })
-      .expect(200);
-    expect(res.body.price).toMatchObject({ adjustedBaseCents: 3105, tourCents: 4658, extrasCents: 2000, totalCents: 6658 });
-    expect(res.body.price.platformFeeCents).toBe(1397);
-    expect(res.body.price.hostPayoutCents).toBe(4658 - 1397 + 2000);
-    expect(res.body).toMatchObject({ bookable: true, reason: null, expenseMode: 'ALL_INCLUSIVE' });
+  it('prices a tour by its length, group and season, the same with every host', async () => {
+    const [aziz, dilnoza] = await Promise.all([t.host('Aziz'), t.host('Dilnoza')]);
+    // October: autumn, +15%. Base 2 h = $30 -> $34.50; two adults = 150%.
+    const tourIn = { startAt: '2027-10-05T10:00:00+05:00', durationHours: 2, adults: 2 };
+    const quote = (hostId: string) => t.agent().post('/pricing/quote').send({ hostId, ...tourIn }).expect(200);
+
+    const first = await quote(aziz.id);
+    expect(first.body.price).toMatchObject({ adjustedBaseCents: 3450, totalCents: 5175, platformFeeCents: 1553, hostShareCents: 3622 });
+    expect(first.body).toMatchObject({ bookable: true, reason: null });
+    expect((await quote(dilnoza.id)).body.price).toEqual(first.body.price);
+
+    // The catalogue states that one price once, not per host.
+    const found = await t.agent().get(`/hosts?durationHours=2&adults=2&startAt=${encodeURIComponent(tourIn.startAt)}`).expect(200);
+    expect(found.body.price).toEqual(first.body.price);
+    expect(found.body.items).toHaveLength(2);
+    expect(found.body.items[0]).not.toHaveProperty('price');
   });
 
   it('sends a tour starting within three hours only to hosts who are active now', async () => {

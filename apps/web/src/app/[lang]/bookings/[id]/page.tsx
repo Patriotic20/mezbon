@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { TASHKENT_OFFSET_MS, type BookingDto, type HostSearchItemDto, type MeDto } from "@mezbon/shared";
+import { TASHKENT_OFFSET_MS, type BookingDto, type MeDto, type PublicHostDto } from "@mezbon/shared";
 import { BookingActions, Chat, Countdown, groupText } from "@/components/booking-bits";
 import { SignedIn } from "@/components/guards";
 import { HostCard, StatusBadge, tourToParams } from "@/components/host-bits";
@@ -107,7 +107,7 @@ function ComplaintForm({ booking }: { booking: BookingDto }) {
 
 function SimilarHosts({ booking }: { booking: BookingDto }) {
   const t = useTranslations();
-  const { data } = useQuery({ queryKey: ["similar", booking.id], queryFn: () => api<HostSearchItemDto[]>(`/bookings/${booking.id}/similar-hosts`) });
+  const { data } = useQuery({ queryKey: ["similar", booking.id], queryFn: () => api<PublicHostDto[]>(`/bookings/${booking.id}/similar-hosts`) });
   if (!data?.length) return null;
 
   // Carry the same tour over, so the guest only has to press "send" again.
@@ -249,7 +249,6 @@ function BookingView({ me }: { me: MeDto }) {
               <Row label={t("common.duration")}>{t("common.hours", { count: b.durationHours })}</Row>
               <Row label={t("booking.group")}>{groupText(t, b)}</Row>
               <Row label={t("bookingForm.meetingPoint")}>{b.meetingPoint}</Row>
-              <Row label={t("booking.expenses")}>{t(`hosts.${b.expenseMode}`)}</Row>
             </dl>
             {b.note && <p className="mt-2 rounded-xl bg-sand-100 p-3 text-sm text-slate-700">{b.note}</p>}
             <p className="mt-2 text-xs text-slate-500">{t("common.tashkentTime")}</p>
@@ -257,8 +256,6 @@ function BookingView({ me }: { me: MeDto }) {
 
           <Card>
             <dl>
-              <Row label={t("bookingForm.tour")}>{format.usd(b.price.tourCents)}</Row>
-              {b.price.extrasCents > 0 && <Row label={t("bookingForm.extras")}>{format.usd(b.price.extrasCents)}</Row>}
               <Row label={t("common.total")}>
                 <span className="text-base font-bold text-brand-900">{format.usd(b.price.totalCents)}</span>
                 <span className="block text-xs font-normal text-slate-500">≈ {format.uzs(b.price.totalUzs)} UZS</span>
@@ -266,7 +263,7 @@ function BookingView({ me }: { me: MeDto }) {
               {b.price.hostShareCents !== undefined && (
                 <>
                   <Row label={t("booking.platformFee")}>− {format.usd(b.price.platformFeeCents ?? 0)}</Row>
-                  <Row label={t("booking.youGet")}>{format.usd(b.price.hostShareCents + b.price.extrasCents)}</Row>
+                  <Row label={t("booking.youGet")}>{format.usd(b.price.hostShareCents)}</Row>
                 </>
               )}
               {b.refundCents !== null && b.refundCents > 0 && <Row label={t("booking.refunded")}>{format.usd(b.refundCents)}</Row>}

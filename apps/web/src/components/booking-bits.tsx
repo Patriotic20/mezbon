@@ -33,7 +33,7 @@ export function BookingRow({ booking }: { booking: BookingDto }) {
   const t = useTranslations();
   const format = useFormat();
   const other = booking.side === "guest" ? booking.host : booking.guest;
-  const money = booking.side === "host" && booking.price.hostShareCents !== undefined ? booking.price.hostShareCents + booking.price.extrasCents : booking.price.totalCents;
+  const money = booking.side === "host" && booking.price.hostShareCents !== undefined ? booking.price.hostShareCents : booking.price.totalCents;
 
   return (
     <AppLink href={`/bookings/${booking.id}`} className="flex items-center gap-4 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm hover:shadow-md">

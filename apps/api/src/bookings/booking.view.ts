@@ -83,11 +83,8 @@ export function toBookingView(b: BookingRow, side: Side, now: Date) {
     infants: b.infants,
     meetingPoint: b.meetingPoint,
     note: b.note,
-    expenseMode: b.expenseMode,
     city: profile?.city ?? null,
     price: {
-      tourCents: b.tourCents,
-      extrasCents: b.extrasCents,
       totalCents: b.totalCents,
       totalUzs: b.totalUzs,
       uzsPerUsd: b.uzsPerUsd,

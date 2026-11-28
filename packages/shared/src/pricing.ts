@@ -20,17 +20,10 @@ export const CHILD_PCT = 50;
 export const MAX_GROUP = 6;
 
 export const PLATFORM_FEE_PCT = 30;
-/** A host may move the recommended price by this much in either direction. */
-export const HOST_MODIFIER_LIMIT_PCT = 30;
 export const SEASON_PCT = { spring: 15, summer: 0, autumn: 15, winter: -15 } as const;
 export const DEFAULT_UZS_PER_USD = 12_000;
 
-export type PricingErrorCode =
-  | 'INVALID_DURATION'
-  | 'NO_ADULTS'
-  | 'GROUP_TOO_LARGE'
-  | 'INVALID_COUNT'
-  | 'INVALID_MODIFIER';
+export type PricingErrorCode = 'INVALID_DURATION' | 'NO_ADULTS' | 'GROUP_TOO_LARGE' | 'INVALID_COUNT';
 
 export class PricingError extends Error {
   constructor(public readonly code: PricingErrorCode) {
@@ -48,30 +41,21 @@ export interface PriceInput {
   infants?: number;
   /** Seasonal adjustment in percent, see {@link seasonPctForDate}. */
   seasonPct?: number;
-  /** The host's own adjustment, -30..+30 percent. */
-  hostModifierPct?: number;
-  /** "All inclusive" costs (tickets, food, taxi). Passed to the host in full, no commission. */
-  extrasCents?: number;
   uzsPerUsd?: number;
 }
 
 export interface PriceBreakdown {
   /** Table price for one adult. */
   baseCents: number;
-  /** Base price after the season and the host's adjustment. */
+  /** Base price after the seasonal adjustment. */
   adjustedBaseCents: number;
   /** Sum of the per-person percentages, e.g. 2 adults + 1 child = 200. */
   groupPct: number;
-  /** Price of the tour itself; the commission is taken from this. */
-  tourCents: number;
-  extrasCents: number;
-  /** What the guest pays: tour + extras. */
+  /** What the guest pays. */
   totalCents: number;
   platformFeeCents: number;
-  /** The host's 70% of the tour price. */
+  /** What the host receives after a completed tour: 70%. */
   hostShareCents: number;
-  /** What the host receives after a completed tour: share + extras. */
-  hostPayoutCents: number;
   uzsPerUsd: number;
   /** What is charged to the card, in whole so'm. */
   totalUzs: number;
@@ -99,54 +83,36 @@ export function usdCentsToUzs(cents: number, uzsPerUsd: number = DEFAULT_UZS_PER
 }
 
 /**
- * Price of a tour. The base price is adjusted for the season, then by the host,
- * and only then multiplied by the group, so every person is priced off the same base.
+ * Price of a tour. It depends on the length, the group and the season, and on
+ * nothing else: every host costs the same, so a guest chooses a person, not a price.
+ *
+ * The base price is adjusted for the season first and only then multiplied by
+ * the group, so every person is priced off the same base.
  */
 export function calcPrice(input: PriceInput): PriceBreakdown {
-  const {
-    durationHours,
-    adults,
-    children = 0,
-    infants = 0,
-    seasonPct = 0,
-    hostModifierPct = 0,
-    extrasCents = 0,
-    uzsPerUsd = DEFAULT_UZS_PER_USD,
-  } = input;
+  const { durationHours, adults, children = 0, infants = 0, seasonPct = 0, uzsPerUsd = DEFAULT_UZS_PER_USD } = input;
 
   if (!isDuration(durationHours)) throw new PricingError('INVALID_DURATION');
-  if (!isCount(adults) || !isCount(children) || !isCount(infants) || !isCount(extrasCents)) {
-    throw new PricingError('INVALID_COUNT');
-  }
+  if (!isCount(adults) || !isCount(children) || !isCount(infants)) throw new PricingError('INVALID_COUNT');
   if (adults < 1) throw new PricingError('NO_ADULTS');
   if (adults + children > MAX_GROUP) throw new PricingError('GROUP_TOO_LARGE');
-  if (!Number.isInteger(hostModifierPct) || Math.abs(hostModifierPct) > HOST_MODIFIER_LIMIT_PCT) {
-    throw new PricingError('INVALID_MODIFIER');
-  }
 
   const baseCents = BASE_PRICE_CENTS[durationHours];
-  const adjustedBaseCents = Math.round(
-    (baseCents * (100 + seasonPct) * (100 + hostModifierPct)) / 10_000,
-  );
+  const adjustedBaseCents = Math.round((baseCents * (100 + seasonPct)) / 100);
 
   let groupPct = children * CHILD_PCT;
   for (let i = 0; i < adults; i++) groupPct += ADULT_PCT[i] ?? 0;
 
-  const tourCents = Math.round((adjustedBaseCents * groupPct) / 100);
-  const platformFeeCents = Math.round((tourCents * PLATFORM_FEE_PCT) / 100);
-  const hostShareCents = tourCents - platformFeeCents;
-  const totalCents = tourCents + extrasCents;
+  const totalCents = Math.round((adjustedBaseCents * groupPct) / 100);
+  const platformFeeCents = Math.round((totalCents * PLATFORM_FEE_PCT) / 100);
 
   return {
     baseCents,
     adjustedBaseCents,
     groupPct,
-    tourCents,
-    extrasCents,
     totalCents,
     platformFeeCents,
-    hostShareCents,
-    hostPayoutCents: hostShareCents + extrasCents,
+    hostShareCents: totalCents - platformFeeCents,
     uzsPerUsd,
     totalUzs: usdCentsToUzs(totalCents, uzsPerUsd),
   };

@@ -73,8 +73,7 @@ export class BookingsService {
     const now = this.clock.now();
     const { window, reason } = await this.bookability(host, input.startAt, input.durationHours, now);
     return {
-      price: this.hosts.priceFor(host.hostProfile, input, input.startAt),
-      expenseMode: host.hostProfile.expenseMode,
+      price: this.hosts.priceFor(input, input.startAt),
       respondBy: window?.respondBy ?? null,
       bookable: reason === null,
       reason,
@@ -122,7 +121,7 @@ export class BookingsService {
     if (pending.some((b) => b.hostId === input.hostId)) throw conflict('ALREADY_REQUESTED');
     if (pending.length >= MAX_ACTIVE_REQUESTS_PER_DATE) throw conflict('TOO_MANY_REQUESTS');
 
-    const price = this.hosts.priceFor(host.hostProfile, input, input.startAt);
+    const price = this.hosts.priceFor(input, input.startAt);
     const created = await this.prisma.booking.create({
       data: {
         guestId,
@@ -136,12 +135,8 @@ export class BookingsService {
         infants: input.infants,
         meetingPoint: input.meetingPoint,
         note: input.note ? maskContacts(input.note) : null,
-        expenseMode: host.hostProfile.expenseMode,
         baseCents: price.baseCents,
         seasonPct: seasonPctForDate(input.startAt),
-        hostModifierPct: host.hostProfile.priceModifierPct,
-        tourCents: price.tourCents,
-        extrasCents: price.extrasCents,
         totalCents: price.totalCents,
         platformFeeCents: price.platformFeeCents,
         hostShareCents: price.hostShareCents,
@@ -437,7 +432,7 @@ export class BookingsService {
    * refunds the guest's part and schedules the host's part for `payoutAt`.
    */
   private async settle(booking: BookingRow, kind: SettlementKind, payoutAt: Date | null): Promise<void> {
-    const split = calcSettlement(kind, booking);
+    const split = calcSettlement(kind, booking.totalCents);
     await this.prisma.booking.update({
       where: { id: booking.id },
       data: {

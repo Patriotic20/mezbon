@@ -83,13 +83,6 @@ export default function HostPage() {
               </ul>
             </section>
 
-            <section>
-              <h2 className={sectionTitle}>{t(`hosts.${h.expenseMode}`)}</h2>
-              <p className="mt-2 leading-relaxed text-ink">
-                {t(`hosts.${h.expenseMode}_hint`)}
-                {h.extrasPerPersonCents > 0 && ` ${t("hosts.extrasPerPerson", { amount: format.usd(h.extrasPerPersonCents) })}`}
-              </p>
-            </section>
           </Card>
 
           <Card>
