@@ -25,7 +25,7 @@ export function SignedIn({ role, children }: { role?: Role; children: (me: MeDto
         <Alert tone="info" className="mb-4">
           {t("auth.required")}
         </Alert>
-        <ButtonLink href={`/login?next=${encodeURIComponent(here)}`}>{t("nav.login")}</ButtonLink>
+        <ButtonLink href={`/auth/login?next=${encodeURIComponent(here)}`}>{t("nav.login")}</ButtonLink>
       </Page>
     );
   }

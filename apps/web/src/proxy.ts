@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALES, type Locale } from "./lib/i18n";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALES, type Locale } from "./lib/locales";
 
 /** The visitor's language: their earlier choice, else the browser's preference. */
 function pickLocale(request: NextRequest): Locale {
