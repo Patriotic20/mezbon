@@ -18,12 +18,14 @@ export const ADULT_PCT = [100, 50, 40, 30, 20, 20] as const;
 export const CHILD_PCT = 50;
 /** Adults plus children aged 3-12. Infants under 3 do not count. */
 export const MAX_GROUP = 6;
+/** Everyone on the walk, infants included. Free does not mean unlimited: a host cannot look after more. */
+export const MAX_PEOPLE = 10;
 
 export const PLATFORM_FEE_PCT = 30;
 export const SEASON_PCT = { spring: 15, summer: 0, autumn: 15, winter: -15 } as const;
 export const DEFAULT_UZS_PER_USD = 12_000;
 
-export type PricingErrorCode = 'INVALID_DURATION' | 'NO_ADULTS' | 'GROUP_TOO_LARGE' | 'INVALID_COUNT';
+export type PricingErrorCode = 'INVALID_DURATION' | 'NO_ADULTS' | 'GROUP_TOO_LARGE' | 'TOO_MANY_PEOPLE' | 'INVALID_COUNT';
 
 export class PricingError extends Error {
   constructor(public readonly code: PricingErrorCode) {
@@ -37,7 +39,7 @@ export interface PriceInput {
   adults: number;
   /** Children aged 3-12. */
   children?: number;
-  /** Children under 3: free and outside the group limit. */
+  /** Children under 3: free and outside the limit of six, but inside the limit of ten people in all. */
   infants?: number;
   /** Seasonal adjustment in percent, see {@link seasonPctForDate}. */
   seasonPct?: number;
@@ -96,6 +98,7 @@ export function calcPrice(input: PriceInput): PriceBreakdown {
   if (!isCount(adults) || !isCount(children) || !isCount(infants)) throw new PricingError('INVALID_COUNT');
   if (adults < 1) throw new PricingError('NO_ADULTS');
   if (adults + children > MAX_GROUP) throw new PricingError('GROUP_TOO_LARGE');
+  if (adults + children + infants > MAX_PEOPLE) throw new PricingError('TOO_MANY_PEOPLE');
 
   const baseCents = BASE_PRICE_CENTS[durationHours];
   const adjustedBaseCents = Math.round((baseCents * (100 + seasonPct)) / 100);

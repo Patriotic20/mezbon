@@ -5,7 +5,7 @@ import {
   LANGUAGE_CODES,
   LANGUAGE_LEVELS,
 } from './constants.js';
-import { DURATIONS, MAX_GROUP } from './pricing.js';
+import { DURATIONS, MAX_GROUP, MAX_PEOPLE } from './pricing.js';
 
 const name = z.string().trim().min(1).max(80);
 const optionalText = (max: number) =>
@@ -90,10 +90,11 @@ const group = {
   durationHours: z.coerce.number().refine((h) => (DURATIONS as readonly number[]).includes(h), 'INVALID_DURATION'),
   adults: z.coerce.number().int().min(1).max(MAX_GROUP),
   children: z.coerce.number().int().min(0).max(MAX_GROUP - 1).default(0),
-  infants: z.coerce.number().int().min(0).max(6).default(0),
+  infants: z.coerce.number().int().min(0).max(MAX_PEOPLE - 1).default(0),
 };
 
 const groupFits = (v: { adults: number; children: number }) => v.adults + v.children <= MAX_GROUP;
+const peopleFit = (v: { adults: number; children: number; infants: number }) => v.adults + v.children + v.infants <= MAX_PEOPLE;
 
 export const hostSearchSchema = z.object({
   city: z.enum(CITY_SLUGS).optional(),
@@ -114,7 +115,8 @@ export const quoteSchema = z
     startAt: z.coerce.date(),
     ...group,
   })
-  .refine(groupFits, { message: 'GROUP_TOO_LARGE', path: ['adults'] });
+  .refine(groupFits, { message: 'GROUP_TOO_LARGE', path: ['adults'] })
+  .refine(peopleFit, { message: 'TOO_MANY_PEOPLE', path: ['infants'] });
 export type QuoteInput = z.infer<typeof quoteSchema>;
 
 export const createBookingSchema = z
@@ -127,7 +129,8 @@ export const createBookingSchema = z
     /** Card token from the payment widget. The mock provider accepts any non-empty value. */
     paymentToken: z.string().min(1).max(200),
   })
-  .refine(groupFits, { message: 'GROUP_TOO_LARGE', path: ['adults'] });
+  .refine(groupFits, { message: 'GROUP_TOO_LARGE', path: ['adults'] })
+  .refine(peopleFit, { message: 'TOO_MANY_PEOPLE', path: ['infants'] });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
 export const cancelSchema = z.object({ reason: optionalText(500) });

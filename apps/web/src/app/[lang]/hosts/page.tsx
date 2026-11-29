@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GENDERS, LANGUAGE_CODES, type HostSearchDto } from "@mezbon/shared";
 import { Alert, Button, Card, cx, Empty, Field, Page, Select, Skeleton } from "@/components/app-ui";
-import { CityChips, HostCard, TourFields, tourFromParams, tourToParams } from "@/components/host-bits";
+import { CityChips, HostCard, TourFields, tourFromParams, tourToParams, useTourPrice } from "@/components/host-bits";
 import { api, tashkentInstant } from "@/lib/api";
 import { useErrorText, useFormat, useHref } from "@/lib/hooks";
 
@@ -58,7 +58,9 @@ export default function HostsPage() {
   });
 
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
-  const price = data ? format.usd(data.price.totalCents) : "";
+  // Shown from the local calculation, so it changes with the filters before the server answers.
+  const localPrice = useTourPrice(tour);
+  const price = localPrice ? format.usd(localPrice.totalCents) : data ? format.usd(data.price.totalCents) : "";
   const carry = tourToParams(tour).toString();
 
   return (

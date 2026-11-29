@@ -53,6 +53,13 @@ describe('calcPrice', () => {
     expect(() => calcPrice({ durationHours: 2, adults: 4, children: 2, infants: 3 })).not.toThrow();
   });
 
+  it('allows ten people in all, infants included', () => {
+    expect(() => calcPrice({ durationHours: 2, adults: 4, children: 2, infants: 4 })).not.toThrow();
+    expect(() => calcPrice({ durationHours: 2, adults: 4, children: 2, infants: 5 })).toThrow('TOO_MANY_PEOPLE');
+    expect(() => calcPrice({ durationHours: 2, adults: 1, infants: 9 })).not.toThrow();
+    expect(() => calcPrice({ durationHours: 2, adults: 1, infants: 10 })).toThrow('TOO_MANY_PEOPLE');
+  });
+
   it('rejects bad input', () => {
     expect(() => calcPrice({ durationHours: 7, adults: 1 })).toThrow('INVALID_DURATION');
     expect(() => calcPrice({ durationHours: 2, adults: 0, children: 1 })).toThrow('NO_ADULTS');

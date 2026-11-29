@@ -139,7 +139,7 @@
   },
   "bookingForm": {
     "title": "Request a tour",
-    "ageHint": "Children under 3 join for free and do not count towards the limit of 6 people.",
+    "ageHint": "Children under 3 join for free. No more than 10 people in all, of whom up to 6 are adults and children over 3.",
     "meetingPoint": "Meeting point",
     "meetingPointHint": "Your hotel entrance or a well-known place in the centre.",
     "note": "Message to the host",

@@ -4,10 +4,10 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import type { BookingDto, PublicHostDto, QuoteDto } from "@mezbon/shared";
+import { DEFAULT_UZS_PER_USD, MAX_PEOPLE, usdCentsToUzs, type BookingDto, type PublicHostDto, type QuoteDto } from "@mezbon/shared";
 import { api, tashkentInstant } from "@/lib/api";
 import { useErrorText, useFormat, useHref, useMe } from "@/lib/hooks";
-import { TourFields, tourFromParams, tourToParams } from "./host-bits";
+import { TourFields, tourFromParams, tourToParams, useTourPrice } from "./host-bits";
 import { Alert, Button, ButtonLink, Card, Field, Input, Stepper, Textarea } from "./app-ui";
 
 /** The request a guest sends to a host: when, how many people, where to meet. */
@@ -27,9 +27,12 @@ export function BookingForm({ host }: { host: PublicHostDto }) {
   const [note, setNote] = useState("");
 
   const startAt = tashkentInstant(tour.date, tour.time);
-  const group = { durationHours: tour.durationHours, adults: tour.adults, children: tour.children, infants };
-
-  // The server prices the tour, so what is shown here is exactly what will be charged.
+  // No more than ten people in all; if the paying group grows, the infants give way.
+  const maxInfants = MAX_PEOPLE - tour.adults - tour.children;
+  const infantsCount = Math.min(infants, maxInfants);
+  const group = { durationHours: tour.durationHours, adults: tour.adults, children: tour.children, infants: infantsCount };
+  // The price on screen is calculated here, at once; the server repeats the same
+  // calculation when the request is sent and says whether the host is free.
   const quote = useQuery({
     queryKey: ["quote", host.id, startAt?.toISOString(), group],
     queryFn: () => api<QuoteDto>("/pricing/quote", { method: "POST", body: { hostId: host.id, startAt, ...group } }),
@@ -56,6 +59,8 @@ export function BookingForm({ host }: { host: PublicHostDto }) {
   };
 
   const q = quote.data;
+  const price = useTourPrice(tour, infantsCount);
+  const uzsPerUsd = q?.price.uzsPerUsd ?? DEFAULT_UZS_PER_USD;
   const here = `/hosts/${host.id}?${tourToParams(tour)}`;
   const isSelf = me?.id === host.id;
 
@@ -66,7 +71,7 @@ export function BookingForm({ host }: { host: PublicHostDto }) {
         <TourFields withCity={false} value={tour} onChange={(patch) => setTour({ ...tour, ...patch })} />
         <div>
           <span className="mb-1 block text-sm font-medium text-slate-700">{t("common.infants")}</span>
-          <Stepper label={t("common.infants")} value={infants} min={0} max={6} onChange={setInfants} />
+          <Stepper label={t("common.infants")} value={infantsCount} min={0} max={maxInfants} onChange={setInfants} />
           <span className="mt-1 block text-xs text-slate-500">{t("bookingForm.ageHint")}</span>
         </div>
         <Field label={t("bookingForm.meetingPoint")} hint={t("bookingForm.meetingPointHint")}>
@@ -76,13 +81,13 @@ export function BookingForm({ host }: { host: PublicHostDto }) {
           <Textarea maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
 
-        {q && (
+        {price && (
           <dl className="space-y-1 rounded-xl bg-sand-100 p-4 text-sm">
             <div className="flex items-baseline justify-between text-base font-bold text-brand-900">
               <dt>{t("common.total")}</dt>
-              <dd className="font-display text-2xl tabular-nums">{format.usd(q.price.totalCents)}</dd>
+              <dd className="font-display text-2xl tabular-nums">{format.usd(price.totalCents)}</dd>
             </div>
-            <p className="text-xs text-slate-500">{t("bookingForm.inUzs", { amount: format.uzs(q.price.totalUzs) })}</p>
+            <p className="text-xs text-slate-500">{t("bookingForm.inUzs", { amount: format.uzs(usdCentsToUzs(price.totalCents, uzsPerUsd)) })}</p>
             <p className="pt-1 text-xs text-slate-600">
               {t("bookingForm.samePrice")} {t("bookingForm.costsNote")}
             </p>

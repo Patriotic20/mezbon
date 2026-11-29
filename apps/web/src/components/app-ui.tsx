@@ -200,6 +200,45 @@ export function Textarea({ className, id, ...props }: ComponentProps<typeof UiTe
   return <UiTextarea id={id ?? fieldId} className={cn(CONTROL, "h-auto min-h-28 py-3", className)} {...props} />;
 }
 
+/**
+ * A ruler: a slider over a few whole values with every value marked below it.
+ * Tapping a mark picks that value.
+ */
+export function Ruler({ value, values, onChange, id }: { value: number; values: readonly number[]; onChange: (value: number) => void; id?: string }) {
+  const fieldId = useFieldId();
+  const min = values[0] ?? 0;
+  const max = values[values.length - 1] ?? 0;
+  return (
+    <div>
+      <input
+        type="range"
+        id={id ?? fieldId}
+        min={min}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-8 w-full cursor-pointer accent-brand"
+      />
+      {/* The thumb is about 16px wide, so the marks are inset by half of it to sit under its centre. */}
+      <div className="flex justify-between px-2" aria-hidden>
+        {values.map((v) => (
+          <button
+            key={v}
+            type="button"
+            tabIndex={-1}
+            onClick={() => onChange(v)}
+            className={cn("flex w-0 cursor-pointer flex-col items-center gap-1 text-sm tabular-nums", v === value ? "font-bold text-brand" : "text-muted-foreground")}
+          >
+            <span className={cn("h-2 w-px", v === value ? "bg-brand" : "bg-sand-300")} />
+            {v}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The platform's own picker, which is what works best on a phone. */
 export function Select({ className, id, ...props }: Omit<ComponentProps<typeof NativeSelect>, "size">) {
   const fieldId = useFieldId();

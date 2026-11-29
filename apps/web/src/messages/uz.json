@@ -139,7 +139,7 @@
   },
   "bookingForm": {
     "title": "Turga soʻrov",
-    "ageHint": "3 yoshgacha bolalar tekin va 6 kishilik chegaraga kirmaydi.",
+    "ageHint": "3 yoshgacha bolalar tekin. Jami 10 kishidan oshmasin, shundan 6 tagacha — kattalar va 3 yoshdan katta bolalar.",
     "meetingPoint": "Uchrashuv joyi",
     "meetingPointHint": "Mehmonxonangiz oldi yoki shahar markazidagi taniqli joy.",
     "note": "Mezbonga xabar",

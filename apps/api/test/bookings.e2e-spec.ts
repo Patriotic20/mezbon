@@ -222,7 +222,8 @@ describe('request and confirmation', () => {
     await send({ adults: 4, children: 3 }).expect(400);
     await send({ durationHours: 7 }).expect(400);
     await send({ adults: 0 }).expect(400);
-    await send({ adults: 4, children: 2, infants: 2 }).expect(201);
+    await send({ adults: 4, children: 2, infants: 5 }).expect(400); // 11 people
+    await send({ adults: 4, children: 2, infants: 4 }).expect(201); // 10 people
     await host.agent.post('/bookings').send(tour(host.id, after(2 * DAY))).expect(400);
   });
 });

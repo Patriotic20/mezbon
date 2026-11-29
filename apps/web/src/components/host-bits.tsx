@@ -2,9 +2,10 @@
 
 import { BadgeCheck, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { CITY_SLUGS, DURATIONS, MAX_GROUP, tashkentDate, type BookingStatus, type PublicHostDto } from "@mezbon/shared";
+import { calcPrice, CITY_SLUGS, DURATIONS, MAX_GROUP, seasonPctForDate, tashkentDate, type BookingStatus, type PriceBreakdown, type PublicHostDto } from "@mezbon/shared";
 import { useNow } from "@/lib/hooks";
-import { AppLink, Badge, Chip, Field, Input, Select, Stars, Stepper, type Tone } from "./app-ui";
+import { tashkentInstant } from "@/lib/api";
+import { AppLink, Badge, Chip, Field, Input, Ruler, Select, Stars, Stepper, type Tone } from "./app-ui";
 
 /** Today's date in Tashkent, known only in the browser (empty during server rendering). */
 export function useToday(): string {
@@ -44,6 +45,23 @@ export function tourToParams(tour: TourChoice): URLSearchParams {
   return params;
 }
 
+/**
+ * The price of the chosen tour, worked out in the browser with the same rules
+ * the server uses, so it follows every tap without a round trip. Until a date
+ * is picked, today's season applies. Null while rendering on the server.
+ */
+export function useTourPrice(tour: Pick<TourChoice, "date" | "time" | "durationHours" | "adults" | "children">, infants = 0): PriceBreakdown | null {
+  const now = useNow();
+  const start = tashkentInstant(tour.date, tour.time) ?? (now === 0 ? null : new Date(now));
+  if (!start) return null;
+  try {
+    return calcPrice({ durationHours: tour.durationHours, adults: tour.adults, children: tour.children, infants, seasonPct: seasonPctForDate(start) });
+  } catch {
+    // An impossible group, e.g. from a hand-edited link: there is nothing to show.
+    return null;
+  }
+}
+
 /** City, date, time, length and group: the questions every search and request starts with. */
 export function TourFields({ value, onChange, withCity = true }: { value: TourChoice; onChange: (patch: Partial<TourChoice>) => void; withCity?: boolean }) {
   const t = useTranslations();
@@ -68,14 +86,8 @@ export function TourFields({ value, onChange, withCity = true }: { value: TourCh
       <Field label={t("common.time")} hint={t("common.tashkentTime")}>
         <Input type="time" step={900} value={value.time} onChange={(e) => onChange({ time: e.target.value })} />
       </Field>
-      <Field label={t("common.duration")}>
-        <Select value={value.durationHours} onChange={(e) => onChange({ durationHours: Number(e.target.value) })}>
-          {DURATIONS.map((h) => (
-            <option key={h} value={h}>
-              {t("common.hours", { count: h })}
-            </option>
-          ))}
-        </Select>
+      <Field label={`${t("common.duration")}: ${t("common.hours", { count: value.durationHours })}`}>
+        <Ruler value={value.durationHours} values={DURATIONS} onChange={(durationHours) => onChange({ durationHours })} />
       </Field>
       <div className="col-span-full flex flex-wrap gap-x-6 gap-y-3">
         <div>
