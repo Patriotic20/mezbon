@@ -39,7 +39,9 @@ export class UsersService {
   async update(userId: string, input: UpdateMeInput) {
     const { languages, ...fields } = input;
     await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: userId }, data: fields });
+      // A number that was confirmed by SMS stops being confirmed once it is replaced by hand.
+      const replaced = fields.phone !== undefined && (await tx.user.count({ where: { id: userId, phone: fields.phone } })) === 0;
+      await tx.user.update({ where: { id: userId }, data: replaced ? { ...fields, phoneVerifiedAt: null } : fields });
       if (languages) {
         await tx.userLanguage.deleteMany({ where: { userId } });
         await tx.userLanguage.createMany({ data: languages.map((l) => ({ userId, ...l })) });

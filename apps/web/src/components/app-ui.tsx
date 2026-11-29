@@ -228,7 +228,11 @@ export function Ruler({ value, values, onChange, id }: { value: number; values: 
             type="button"
             tabIndex={-1}
             onClick={() => onChange(v)}
-            className={cn("flex w-0 cursor-pointer flex-col items-center gap-1 text-sm tabular-nums", v === value ? "font-bold text-brand" : "text-muted-foreground")}
+            className={cn(
+              // No width, so the marks stay under the track; the ::before is the part a finger hits.
+              "relative flex w-0 cursor-pointer flex-col items-center gap-1 text-sm tabular-nums before:absolute before:-inset-x-5 before:-bottom-2 before:top-0",
+              v === value ? "font-bold text-brand" : "text-muted-foreground",
+            )}
           >
             <span className={cn("h-2 w-px", v === value ? "bg-brand" : "bg-sand-300")} />
             {v}

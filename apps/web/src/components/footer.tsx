@@ -5,7 +5,8 @@ import { CITY_SLUGS } from "@mezbon/shared";
 import { AppLink, Logo } from "./app-ui";
 import { LanguagePills } from "./header";
 
-const footLink = "text-white/80 transition-colors hover:text-white";
+/* The padding makes a line of text tall enough to hit with a thumb; the negative margin keeps the spacing. */
+const footLink = "-my-1.5 inline-block py-1.5 text-white/80 transition-colors hover:text-white";
 
 export function Footer() {
   const t = useTranslations();

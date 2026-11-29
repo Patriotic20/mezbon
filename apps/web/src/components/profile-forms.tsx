@@ -161,50 +161,22 @@ export function PhotoForm({ me }: { me: MeDto }) {
   );
 }
 
+/** The number is saved as typed: confirming it by SMS waits for an SMS gateway. */
 export function PhoneForm({ me }: { me: MeDto }) {
   const t = useTranslations();
-  const errorText = useErrorText();
   const [phone, setPhone] = useState(me.phone ?? "+998");
-  const [code, setCode] = useState("");
-
-  const sendCode = useMutation({ mutationFn: () => api("/auth/phone/send-code", { method: "POST", body: { phone } }) });
-  const verify = useSaveMe(() => api<MeDto>("/auth/phone/verify", { method: "POST", body: { phone, code } }));
-
-  if (me.phoneVerified && me.phone === phone) {
-    return (
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium">{me.phone}</span> <Badge tone="success">✓ {t("profile.phoneVerified")}</Badge>
-        <button type="button" className="text-brand-700 underline" onClick={() => setPhone("+998")}>
-          {t("profile.changePhone")}
-        </button>
-      </p>
-    );
-  }
+  const save = useSaveMe(() => api<MeDto>("/me", { method: "PATCH", body: { phone } }));
 
   return (
-    <div className="space-y-4">
-      <Form onSubmit={() => sendCode.mutate()}>
-        <Field label={t("profile.phone")} hint={t("profile.phoneHint")}>
-          <Input type="tel" required pattern="\+[1-9][0-9]{8,14}" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ""))} />
-        </Field>
-        {sendCode.error && <Alert tone="danger">{errorText(sendCode.error)}</Alert>}
-        <Button type="submit" variant="secondary" loading={sendCode.isPending}>
-          {t("profile.sendCode")}
-        </Button>
-      </Form>
-      {sendCode.isSuccess && (
-        <Form onSubmit={() => verify.mutate(undefined)}>
-          <Alert tone="info">{t("profile.codeSent")}</Alert>
-          <Field label={t("profile.code")}>
-            <Input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
-          </Field>
-          {verify.error && <Alert tone="danger">{errorText(verify.error)}</Alert>}
-          <Button type="submit" loading={verify.isPending}>
-            {t("profile.verify")}
-          </Button>
-        </Form>
-      )}
-    </div>
+    <Form onSubmit={() => save.mutate(undefined)}>
+      <Field label={t("profile.phone")} hint={t("profile.phoneHint")}>
+        <Input type="tel" required pattern="\+[1-9][0-9]{8,14}" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ""))} />
+      </Field>
+      <Saved mutation={save} />
+      <Button type="submit" variant="secondary" loading={save.isPending}>
+        {t("common.save")}
+      </Button>
+    </Form>
   );
 }
 

@@ -7,9 +7,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { GENDERS, LANGUAGE_CODES, type HostSearchDto } from "@mezbon/shared";
 import { Alert, Button, Card, cx, Empty, Field, Page, Select, Skeleton } from "@/components/app-ui";
-import { CityChips, HostCard, TourFields, tourFromParams, tourToParams, useTourPrice } from "@/components/host-bits";
+import { CityChips, HostCard, TourFields, tourFromParams, tourToParams } from "@/components/host-bits";
 import { api, tashkentInstant } from "@/lib/api";
-import { useErrorText, useFormat, useHref } from "@/lib/hooks";
+import { useErrorText, useHref } from "@/lib/hooks";
 
 export default function HostsPage() {
   const t = useTranslations();
@@ -17,7 +17,6 @@ export default function HostsPage() {
   const router = useRouter();
   const toHref = useHref();
   const errorText = useErrorText();
-  const format = useFormat();
   // On a phone the filters start folded away, so the hosts are what the page opens on.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -58,9 +57,6 @@ export default function HostsPage() {
   });
 
   const pages = data ? Math.ceil(data.total / data.pageSize) : 0;
-  // Shown from the local calculation, so it changes with the filters before the server answers.
-  const localPrice = useTourPrice(tour);
-  const price = localPrice ? format.usd(localPrice.totalCents) : data ? format.usd(data.price.totalCents) : "";
   const carry = tourToParams(tour).toString();
 
   return (
@@ -111,16 +107,11 @@ export default function HostsPage() {
             <Empty title={t("hosts.empty")} />
           ) : (
             <>
-              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <p className="text-muted-foreground">{t("hosts.found", { count: data.total })}</p>
-                {/* One price for the tour chosen in the filters, whoever the host is. */}
-                <p className="text-ink">
-                  <span className="font-display text-2xl font-bold tabular-nums">{price}</span> <span className="text-muted-foreground">{t("hosts.priceLine")}</span>
-                </p>
-              </div>
+              {/* No price here: it is the same with every host, so it is shown once, in the request form. */}
+              <p className="mb-6 text-muted-foreground">{t("hosts.found", { count: data.total })}</p>
               <ul className={cx("grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3", isPlaceholderData && "opacity-60")}>
                 {data.items.map((host) => (
-                  <HostCard key={host.id} host={host} query={carry} price={price} />
+                  <HostCard key={host.id} host={host} query={carry} />
                 ))}
               </ul>
               {pages > 1 && (

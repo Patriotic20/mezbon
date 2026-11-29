@@ -165,17 +165,13 @@ export function HostPortrait({ host, className }: { host: Pick<PublicHostDto, "f
 }
 
 /** A host in a list: the portrait leads, the facts sit on glass over it. */
-/**
- * `price` is a ready label ("$72.45", "from $30"). The price is the same with
- * every host, so the card only repeats what the page already states.
- */
-export function HostCard({ host, query, price }: { host: PublicHostDto; query: string; price?: string }) {
+/** There is no price on the card: it does not depend on the host, so it would only repeat itself. */
+export function HostCard({ host, query }: { host: PublicHostDto; query: string }) {
   const t = useTranslations();
   return (
     <li className="group flex flex-col">
       <AppLink href={`/hosts/${host.id}${query ? `?${query}` : ""}`} className="relative block aspect-[4/5] overflow-hidden rounded-3xl text-white">
         <HostPortrait host={host} className="transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-        {price && <span className="glass absolute right-3 top-3 rounded-full px-3.5 py-1.5 text-sm font-semibold tabular-nums">{price}</span>}
         {host.activeNow && <ActiveNowBadge className="absolute left-3 top-3" />}
         <span className="glass absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[18px] px-4 py-3">
           <span className="min-w-0">

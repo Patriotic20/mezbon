@@ -8,7 +8,7 @@
     "time": "Boshlanish vaqti",
     "duration": "Davomiyligi",
     "hours": "{count} soat",
-    "adults": "Kattalar",
+    "adults": "Kattalar, 12 yoshdan katta",
     "children": "3–12 yoshli bolalar",
     "infants": "3 yoshgacha bolalar",
     "language": "Til",
@@ -132,10 +132,8 @@
     "reviewsTitle": "Sharhlar",
     "noReviews": "Hozircha sharhlar yoʻq.",
     "verified": "Tekshirilgan mezbon",
-    "priceFrom": "{price} dan",
     "filters": "Filtrlar",
-    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring.",
-    "priceLine": "shu sayr uchun, barcha mezbonlarda bir xil"
+    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring."
   },
   "bookingForm": {
     "title": "Turga soʻrov",
@@ -311,13 +309,7 @@
     "uploadPhoto": "Rasm yuklash",
     "photoHint": "JPEG, PNG yoki WebP, 5 MB gacha. Yuzingiz aniq koʻringan rasm.",
     "phone": "Telefon raqami",
-    "phoneHint": "Xalqaro formatda, masalan +998901234567.",
-    "phoneVerified": "tasdiqlangan",
-    "changePhone": "Oʻzgartirish",
-    "sendCode": "Kod yuborish",
-    "codeSent": "SMS orqali 6 xonali kod yubordik. (Ishlab chiqish rejimida kod API logida chiqadi.)",
-    "code": "SMS dagi kod",
-    "verify": "Tasdiqlash"
+    "phoneHint": "Xalqaro formatda, masalan +998901234567."
   },
   "host": {
     "onboardingTitle": "Mezbon anketasi",
@@ -349,7 +341,7 @@
     "submit": "Tekshiruvga yuborish",
     "missing": {
       "lastName": "familiya",
-      "phone": "tasdiqlangan telefon",
+      "phone": "telefon raqami",
       "photo": "rasm",
       "birthYear": "tugʻilgan yil",
       "languages": "tillar",

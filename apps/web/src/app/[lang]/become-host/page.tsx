@@ -42,7 +42,7 @@ function HostOnboarding({ me }: { me: MeDto }) {
       : [];
 
   const personalDone = Boolean(me.lastName && me.birthYear && me.languages.length);
-  const ready = personalDone && Boolean(me.photoUrl) && me.phoneVerified && Boolean(profile) && Boolean(profile?.payoutCardLast4);
+  const ready = personalDone && Boolean(me.photoUrl) && Boolean(me.phone) && Boolean(profile) && Boolean(profile?.payoutCardLast4);
 
   return (
     <Page narrow title={t("host.onboardingTitle")}>
@@ -68,7 +68,7 @@ function HostOnboarding({ me }: { me: MeDto }) {
         <Step n={2} title={t("host.steps.photo")} done={Boolean(me.photoUrl)}>
           <PhotoForm me={me} />
         </Step>
-        <Step n={3} title={t("host.steps.phone")} done={me.phoneVerified}>
+        <Step n={3} title={t("host.steps.phone")} done={Boolean(me.phone)}>
           <PhoneForm me={me} />
         </Step>
         <Step n={4} title={t("host.steps.profile")} done={Boolean(profile)}>

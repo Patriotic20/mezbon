@@ -80,6 +80,16 @@ export function Header() {
     };
   }, []);
 
+  // The menu covers the screen, so the page under it must not scroll with the finger.
+  const menuOpen = open === "mobile";
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSuccess: async () => {
@@ -217,7 +227,7 @@ export function Header() {
       </nav>
 
       {open === "mobile" && (
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-brand-deep px-6 pb-10 pt-28 text-white lg:hidden">
+        <div className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-brand-deep px-6 pb-10 pt-28 text-white lg:hidden">
           <div className="flex flex-col gap-1 font-display text-3xl font-bold">
             {links.map((link) => (
               <AppLink key={link.key} href={link.href} onClick={close} className="py-2">

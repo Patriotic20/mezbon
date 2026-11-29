@@ -170,7 +170,8 @@ export class HostsService {
 
     const missing = [
       !user.lastName && 'lastName',
-      !user.phoneVerifiedAt && 'phone',
+      // Confirming the number by SMS is switched off until an SMS gateway is connected.
+      !user.phone && 'phone',
       !user.photoUrl && 'photo',
       !user.birthYear && 'birthYear',
       user._count.languages === 0 && 'languages',

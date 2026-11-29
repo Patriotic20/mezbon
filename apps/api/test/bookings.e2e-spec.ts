@@ -55,13 +55,9 @@ describe('becoming a host', () => {
     await aziz.post('/me/photo').attach('photo', TINY_PNG, 'me.png').expect(201);
     await aziz.post('/me/photo').attach('photo', Buffer.from('<script>alert(1)</script>'), 'me.png').expect(400);
 
-    const phone = '+998901234567';
-    await aziz.post('/auth/phone/send-code').send({ phone }).expect(200);
-    await aziz.post('/auth/phone/send-code').send({ phone }).expect(429);
-    const code = /\d{6}/.exec(t.sms.sent.get(phone) ?? '')?.[0] ?? '';
-    const wrong = code === '000000' ? '000001' : '000000';
-    expect((await aziz.post('/auth/phone/verify').send({ phone, code: wrong }).expect(400)).body.code).toBe('CODE_INVALID');
-    await aziz.post('/auth/phone/verify').send({ phone, code }).expect(200);
+    expect((await aziz.patch('/me').send({ phone: '998901234567' }).expect(400)).body.code).toBeDefined();
+    const saved = await aziz.patch('/me').send({ phone: '+998901234567' }).expect(200);
+    expect(saved.body.phone).toBe('+998901234567');
 
     const withCard = await aziz.post('/me/host-profile/card').send({ cardNumber: '8600 1234 5678 9012' }).expect(200);
     expect(withCard.body.hostProfile.payoutCardLast4).toBe('9012');

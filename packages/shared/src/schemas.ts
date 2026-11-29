@@ -40,6 +40,9 @@ export type LanguageInput = z.infer<typeof languageSchema>;
 
 const currentYear = () => new Date().getUTCFullYear();
 
+const phone = z.string().trim().regex(/^\+[1-9]\d{8,14}$/, 'INVALID_PHONE');
+export const phoneSchema = z.object({ phone });
+
 export const updateMeSchema = z.object({
   firstName: name.optional(),
   lastName: optionalText(80),
@@ -52,6 +55,8 @@ export const updateMeSchema = z.object({
     .nullable()
     .optional(),
   gender: z.enum(GENDERS).optional(),
+  /** Taken on trust for now: see the note on SMS in the README. */
+  phone: phone.optional(),
   languages: z
     .array(languageSchema)
     .max(10)
@@ -60,9 +65,6 @@ export const updateMeSchema = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
-export const phoneSchema = z.object({
-  phone: z.string().trim().regex(/^\+[1-9]\d{8,14}$/, 'INVALID_PHONE'),
-});
 export const phoneVerifySchema = phoneSchema.extend({
   code: z.string().trim().regex(/^\d{6}$/, 'INVALID_CODE'),
 });

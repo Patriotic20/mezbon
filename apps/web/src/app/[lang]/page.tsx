@@ -9,7 +9,7 @@ import { CITY_SLUGS, type CitySlug, type HostSearchDto } from "@mezbon/shared";
 import { AppLink, cx, RollButton, Skeleton } from "@/components/app-ui";
 import { CityChips, HostCard } from "@/components/host-bits";
 import { api } from "@/lib/api";
-import { useFormat, useHref, useMe } from "@/lib/hooks";
+import { useHref, useMe } from "@/lib/hooks";
 
 const STEPS = ["search", "request", "meet", "pay"] as const;
 
@@ -26,7 +26,6 @@ export default function HomePage() {
   const t = useTranslations();
   const router = useRouter();
   const toHref = useHref();
-  const format = useFormat();
   const { data: me } = useMe();
   const [heroCity, setHeroCity] = useState("");
   const [peopleCity, setPeopleCity] = useState("");
@@ -177,7 +176,7 @@ export default function HomePage() {
           ) : (
             <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((host) => (
-                <HostCard key={host.id} host={host} query="" price={data ? t("hosts.priceFrom", { price: format.usd(data.price.totalCents) }) : undefined} />
+                <HostCard key={host.id} host={host} query="" />
               ))}
             </ul>
           )}

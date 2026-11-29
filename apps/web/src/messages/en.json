@@ -8,7 +8,7 @@
     "time": "Start time",
     "duration": "Duration",
     "hours": "{count, plural, one {# hour} other {# hours}}",
-    "adults": "Adults",
+    "adults": "Adults, over 12",
     "children": "Children 3–12",
     "infants": "Children under 3",
     "language": "Language",
@@ -132,10 +132,8 @@
     "reviewsTitle": "Reviews",
     "noReviews": "No reviews yet.",
     "verified": "Verified host",
-    "priceFrom": "from {price}",
     "filters": "Filters",
-    "lead": "Choose the person who will show you the city through their own eyes, and send them a request.",
-    "priceLine": "for this walk, the same with every host"
+    "lead": "Choose the person who will show you the city through their own eyes, and send them a request."
   },
   "bookingForm": {
     "title": "Request a tour",
@@ -311,13 +309,7 @@
     "uploadPhoto": "Upload a photo",
     "photoHint": "JPEG, PNG or WebP, up to 5 MB. A clear photo of your face.",
     "phone": "Phone number",
-    "phoneHint": "In international format, e.g. +998901234567.",
-    "phoneVerified": "verified",
-    "changePhone": "Change",
-    "sendCode": "Send code",
-    "codeSent": "We sent a 6-digit code by SMS. (Development: the code is printed in the API log.)",
-    "code": "Code from SMS",
-    "verify": "Verify"
+    "phoneHint": "In international format, e.g. +998901234567."
   },
   "host": {
     "onboardingTitle": "Host profile",
@@ -349,7 +341,7 @@
     "submit": "Send for review",
     "missing": {
       "lastName": "last name",
-      "phone": "verified phone",
+      "phone": "phone number",
       "photo": "photo",
       "birthYear": "year of birth",
       "languages": "languages",
