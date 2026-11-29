@@ -4,7 +4,7 @@ import { BadgeCheck, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { calcPrice, CITY_SLUGS, DURATIONS, MAX_GROUP, seasonPctForDate, tashkentDate, type BookingStatus, type PriceBreakdown, type PublicHostDto } from "@mezbon/shared";
 import { useNow } from "@/lib/hooks";
-import { tashkentInstant } from "@/lib/api";
+import { tashkentInstant } from "@/lib/fetcher";
 import { AppLink, Badge, Chip, Field, Input, Ruler, Select, Stars, Stepper, type Tone } from "./app-ui";
 
 /** Today's date in Tashkent, known only in the browser (empty during server rendering). */

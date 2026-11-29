@@ -8,18 +8,21 @@ import type {
   AdminComplaintDto,
   AdminHostDto,
   AdminPayoutDto,
+  ApplicationDto,
   BookingDto,
   HostReviewDto,
   HostSearchDto,
   MeDto,
   MessageDto,
   NotificationListDto,
+  OpenRequestDto,
   PublicHostDto,
   QuoteDto,
 } from '@mezbon/shared';
 import type { AdminService } from './admin/admin.service.js';
 import type { BookingsService } from './bookings/bookings.service.js';
 import type { ChatService } from './bookings/chat.service.js';
+import type { OpenRequestsService } from './bookings/open-requests.service.js';
 import type { HostsService } from './hosts/hosts.service.js';
 import type { NotificationsService } from './notifications/notifications.service.js';
 import type { ReviewsService } from './reviews/reviews.service.js';
@@ -44,6 +47,8 @@ export type Contract = [
   Matches<Returns<BookingsService['quote']>, QuoteDto>,
   Matches<Returns<BookingsService['get']>, BookingDto>,
   Matches<Returns<ChatService['send']>, MessageDto>,
+  Matches<Returns<OpenRequestsService['feed']>, OpenRequestDto[]>,
+  Matches<Returns<OpenRequestsService['applications']>, ApplicationDto[]>,
   Matches<Returns<ReviewsService['listForHost']>, HostReviewDto[]>,
   Matches<Returns<NotificationsService['list']>, Omit<NotificationListDto, 'items'> & { items: unknown[] }>,
   Matches<Returns<AdminService['listHosts']>, AdminHostDto[]>,

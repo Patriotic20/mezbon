@@ -4,11 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AdminBookingDto, AdminComplaintDto, AdminHostDto, AdminPartyDto, AdminPayoutDto } from "@mezbon/shared";
+import LokafyFooter from "@/components/LokafyFooter";
+import LokafyNavbar from "@/components/LokafyNavbar";
 import { SignedIn } from "@/components/guards";
 import { StatusBadge } from "@/components/host-bits";
 import { Alert, Avatar, Badge, Button, Card, Empty, Input, Page, PageLoading, Textarea } from "@/components/app-ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
+import { api } from "@/lib/fetcher";
 import { useErrorText, useFormat } from "@/lib/hooks";
 import { formatPhone } from "@/lib/phone";
 
@@ -112,7 +114,7 @@ function ComplaintsTab() {
               <div>
                 <dt className="text-slate-500">{t("admin.host")}</dt>
                 <dd>
-                  {party(c.booking.host)} · {formatPhone(c.booking.host.phone) || c.booking.host.email}
+                  {c.booking.host ? `${party(c.booking.host)} · ${formatPhone(c.booking.host.phone) || c.booking.host.email}` : "—"}
                 </dd>
               </div>
               <div>
@@ -177,7 +179,7 @@ function BookingsTab() {
         <tr key={b.id}>
           <td>{format.dateTime(b.startAt)}</td>
           <td>{party(b.guest)}</td>
-          <td>{party(b.host)}</td>
+          <td>{b.host ? party(b.host) : "—"}</td>
           <td>
             <StatusBadge status={b.status} />
           </td>
@@ -246,5 +248,13 @@ function AdminPanel() {
 }
 
 export default function AdminPage() {
-  return <SignedIn role="ADMIN">{() => <AdminPanel />}</SignedIn>;
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-ink">
+      <LokafyNavbar />
+      <main className="grow">
+        <SignedIn role="ADMIN">{() => <AdminPanel />}</SignedIn>
+      </main>
+      <LokafyFooter />
+    </div>
+  );
 }

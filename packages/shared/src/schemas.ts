@@ -135,6 +135,34 @@ export const createBookingSchema = z
   .refine(peopleFit, { message: 'TOO_MANY_PEOPLE', path: ['infants'] });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
+/**
+ * An open request: no host is chosen. Every approved host of the city hears
+ * about it and may apply; the guest then approves one of them. No money is
+ * taken until then.
+ */
+export const createOpenRequestSchema = z
+  .object({
+    city: z.enum(CITY_SLUGS),
+    /** The language the host has to speak. */
+    language: z.enum(LANGUAGE_CODES),
+    /** What the guest wants to see or do, in their own words. */
+    wishes: z.string().trim().min(3).max(1000),
+    hostGender: z.enum(GENDERS).nullable().optional(),
+    startAt: z.coerce.date(),
+    ...group,
+    meetingPoint: z.string().trim().min(3).max(300),
+  })
+  .refine(groupFits, { message: 'GROUP_TOO_LARGE', path: ['adults'] })
+  .refine(peopleFit, { message: 'TOO_MANY_PEOPLE', path: ['infants'] });
+export type CreateOpenRequestInput = z.infer<typeof createOpenRequestSchema>;
+
+export const applySchema = z.object({ message: optionalText(500) });
+
+export const approveSchema = z.object({
+  /** Card token from the payment widget: the price is charged when the guest approves a host. */
+  paymentToken: z.string().min(1).max(200),
+});
+
 export const cancelSchema = z.object({ reason: optionalText(500) });
 
 export const messageSchema = z.object({ text: z.string().trim().min(1).max(2000) });

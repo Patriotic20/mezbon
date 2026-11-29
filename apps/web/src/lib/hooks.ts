@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { TASHKENT_OFFSET_MS, type MeDto } from "@mezbon/shared";
-import { api, ApiError } from "./api";
-import { INTL_LOCALE, LOCALE_COOKIE, type Locale } from "./i18n";
+import { api, ApiError } from "./fetcher";
+import { INTL_LOCALE, LOCALE_COOKIE, type Locale } from "./locales";
 
 /** The signed-in user, or null for a visitor. */
 export function useMe() {

@@ -5,9 +5,9 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { io } from "socket.io-client";
 import type { MessageDto } from "@mezbon/shared";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/fetcher";
 import { useMe } from "@/lib/hooks";
-import type { Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/locales";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 

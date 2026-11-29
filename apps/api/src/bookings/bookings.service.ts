@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  APPROVE_BEFORE_START_MS,
   AUTO_COMPLETE_AFTER_MS,
   calcRespondBy,
   calcSettlement,
@@ -27,6 +28,7 @@ import { PaymentsService } from '../payments/payments.service.js';
 import {
   actionsFor,
   BOOKING_INCLUDE,
+  hostIdOf,
   sideOf,
   toBookingView,
   type BookingAction,
@@ -135,6 +137,7 @@ export class BookingsService {
         infants: input.infants,
         meetingPoint: input.meetingPoint,
         note: input.note ? maskContacts(input.note) : null,
+        city: host.hostProfile.city,
         baseCents: price.baseCents,
         seasonPct: seasonPctForDate(input.startAt),
         totalCents: price.totalCents,
@@ -175,8 +178,20 @@ export class BookingsService {
       throw err;
     }
     await this.hosts.recordResponse(hostId, (now.getTime() - booking.createdAt.getTime()) / MINUTE_MS);
+    await this.afterConfirmed({ ...booking, hostId }, now);
+    await this.notifications.notify(booking.guestId, 'BOOKING_CONFIRMED', { bookingId });
+    return this.changed(hostId, booking);
+  }
 
-    // The guest has found a host for that day, and this host is now taken for that time.
+  /**
+   * Once a tour is confirmed, the guest has found a host for that day and the
+   * host is taken for that time: their other requests and offers are closed.
+   */
+  async afterConfirmed(
+    booking: { id: string; guestId: string; hostId: string; tourDate: string; startAt: Date; endAt: Date },
+    now: Date,
+  ): Promise<void> {
+    const { id: bookingId, hostId } = booking;
     const superseded = await this.prisma.booking.findMany({
       where: {
         status: 'PENDING',
@@ -196,10 +211,18 @@ export class BookingsService {
           : { status: 'DECLINED', reason: 'HOST_BUSY', now },
       ).catch((err: unknown) => this.logError(`closing superseded request ${other.id}`, err));
     }
+    // Offers the host made for open requests at the same time are taken back.
+    await this.prisma.application.updateMany({
+      where: {
+        hostId,
+        status: 'PENDING',
+        bookingId: { not: bookingId },
+        booking: { startAt: { lt: booking.endAt }, endAt: { gt: booking.startAt } },
+      },
+      data: { status: 'WITHDRAWN' },
+    });
 
     await this.timers.schedule('auto-complete', bookingId, new Date(booking.endAt.getTime() + AUTO_COMPLETE_AFTER_MS));
-    await this.notifications.notify(booking.guestId, 'BOOKING_CONFIRMED', { bookingId });
-    return this.changed(hostId, booking);
   }
 
   async decline(hostId: string, bookingId: string): Promise<BookingView> {
@@ -209,11 +232,22 @@ export class BookingsService {
     return this.changed(hostId, booking);
   }
 
-  /** Called by the timer: the host did not answer in time. */
+  /**
+   * Called by the timer: the host did not answer in time. An open request
+   * expires when nobody applied before `respondBy`, or when the guest has not
+   * approved anyone an hour before the tour.
+   */
   async expireIfDue(bookingId: string): Promise<void> {
     const booking = await this.prisma.booking.findUnique({ where: { id: bookingId }, include: BOOKING_INCLUDE });
     const now = this.clock.now();
     if (!booking || booking.status !== 'PENDING' || booking.respondBy > now) return;
+    if (booking.hostId === null && booking._count.applications > 0) {
+      const approveBy = new Date(booking.startAt.getTime() - APPROVE_BEFORE_START_MS);
+      if (approveBy > now) {
+        await this.timers.schedule('expire', bookingId, approveBy);
+        return;
+      }
+    }
     await this.closeUnconfirmed(booking, { status: 'EXPIRED', reason: null, now });
   }
 
@@ -232,11 +266,11 @@ export class BookingsService {
       await this.transition(bookingId, 'CONFIRMED', { status: 'CANCELLED_BY_GUEST', ...data });
       // A late cancellation leaves the host a share, paid out right away.
       await this.settle(booking, guestCancelKind(now, booking.startAt), now);
-      await this.notifications.notify(booking.hostId, 'BOOKING_CANCELLED', { bookingId });
+      await this.notifications.notify(hostIdOf(booking), 'BOOKING_CANCELLED', { bookingId });
     } else {
       await this.transition(bookingId, 'CONFIRMED', { status: 'CANCELLED_BY_HOST', ...data });
       await this.settle(booking, 'HOST_CANCEL', null);
-      await this.hosts.penalize(booking.hostId);
+      await this.hosts.penalize(hostIdOf(booking));
       await this.notifications.notify(booking.guestId, 'BOOKING_CANCELLED', { bookingId });
     }
     return this.changed(userId, booking);
@@ -268,13 +302,13 @@ export class BookingsService {
     if (!booking || booking.status !== 'CONFIRMED') return;
     if (booking.endAt.getTime() + AUTO_COMPLETE_AFTER_MS > now.getTime()) return;
     await this.finish(booking, now);
-    this.notifications.bookingChanged(bookingId, [booking.guestId, booking.hostId]);
+    this.notifications.bookingChanged(bookingId, [booking.guestId, hostIdOf(booking)]);
   }
 
   private async finish(booking: BookingRow, now: Date): Promise<void> {
     await this.transition(booking.id, 'CONFIRMED', { status: 'COMPLETED', completedAt: now });
     await this.settle(booking, 'COMPLETED', now);
-    await this.notifications.notify(booking.hostId, 'BOOKING_COMPLETED', { bookingId: booking.id });
+    await this.notifications.notify(hostIdOf(booking), 'BOOKING_COMPLETED', { bookingId: booking.id });
   }
 
   // -------------------------------------------------------------- disputes
@@ -289,7 +323,7 @@ export class BookingsService {
     await this.transition(bookingId, booking.status, { status: 'DISPUTED' });
     await this.prisma.complaint.create({ data: { bookingId, authorId: userId, text, createdAt: now } });
 
-    const other = side === 'guest' ? booking.hostId : booking.guestId;
+    const other = side === 'guest' ? hostIdOf(booking) : booking.guestId;
     await this.notifications.notify(other, 'COMPLAINT_OPENED', { bookingId });
     return this.changed(userId, booking);
   }
@@ -308,7 +342,7 @@ export class BookingsService {
     if (inFavourOf === 'GUEST') {
       await this.transition(booking.id, 'DISPUTED', { status: 'REFUNDED', cancelledAt: now });
       await this.settle(booking, 'HOST_NO_SHOW', null);
-      await this.hosts.penalize(booking.hostId);
+      await this.hosts.penalize(hostIdOf(booking));
     } else if (booking.settlementKind === 'GUEST_NO_SHOW') {
       // The guest objected to a no-show report and lost: the report stands.
       await this.transition(booking.id, 'DISPUTED', { status: 'NO_SHOW_GUEST' });
@@ -323,10 +357,10 @@ export class BookingsService {
       where: { id: complaintId },
       data: { status: authorWon ? 'RESOLVED' : 'REJECTED', resolution, resolvedAt: now },
     });
-    for (const userId of [booking.guestId, booking.hostId]) {
+    for (const userId of [booking.guestId, hostIdOf(booking)]) {
       await this.notifications.notify(userId, 'COMPLAINT_RESOLVED', { bookingId: booking.id });
     }
-    this.notifications.bookingChanged(booking.id, [booking.guestId, booking.hostId]);
+    this.notifications.bookingChanged(booking.id, [booking.guestId, hostIdOf(booking)]);
   }
 
   // ------------------------------------------------------------------ sweep
@@ -339,7 +373,18 @@ export class BookingsService {
   async sweep(): Promise<void> {
     const now = this.clock.now();
     const [unanswered, finished, payouts] = await Promise.all([
-      this.prisma.booking.findMany({ where: { status: 'PENDING', respondBy: { lte: now } }, select: { id: true } }),
+      this.prisma.booking.findMany({
+        where: {
+          status: 'PENDING',
+          OR: [
+            { hostId: { not: null }, respondBy: { lte: now } },
+            // Open requests: nobody applied in time, or nobody was approved an hour before the tour.
+            { hostId: null, respondBy: { lte: now }, applications: { none: { status: 'PENDING' } } },
+            { hostId: null, startAt: { lte: new Date(now.getTime() + APPROVE_BEFORE_START_MS) } },
+          ],
+        },
+        select: { id: true },
+      }),
       this.prisma.booking.findMany({
         where: { status: 'CONFIRMED', endAt: { lte: new Date(now.getTime() - AUTO_COMPLETE_AFTER_MS) } },
         select: { id: true },
@@ -398,7 +443,7 @@ export class BookingsService {
   }
 
   /** Moves the booking from `from` to a new state, or fails if someone else changed it first. */
-  private async transition(
+  async transition(
     bookingId: string,
     from: BookingStatus,
     data: Prisma.BookingUncheckedUpdateManyInput & { status: BookingStatus },
@@ -407,8 +452,11 @@ export class BookingsService {
     if (count === 0) throw conflict('BOOKING_CHANGED');
   }
 
-  /** Ends a request the host never confirmed: the hold is released and the other side is told. */
-  private async closeUnconfirmed(
+  /**
+   * Ends a request no host confirmed: the hold is released and the other side is told.
+   * For an open request, the hosts still waiting on it are told it has closed.
+   */
+  async closeUnconfirmed(
     booking: BookingRow,
     to: { status: 'DECLINED' | 'EXPIRED' | 'CANCELLED_BY_GUEST'; reason: string | null; now: Date },
   ): Promise<void> {
@@ -420,9 +468,26 @@ export class BookingsService {
     });
     await this.settle(booking, 'NOT_CONFIRMED', null);
 
-    const tell = to.status === 'CANCELLED_BY_GUEST' ? booking.hostId : booking.guestId;
     const type =
       to.status === 'DECLINED' ? 'BOOKING_DECLINED' : to.status === 'EXPIRED' ? 'BOOKING_EXPIRED' : 'BOOKING_CANCELLED';
+    if (booking.hostId === null) {
+      const waiting = await this.prisma.application.findMany({
+        where: { bookingId: booking.id, status: 'PENDING' },
+        select: { hostId: true },
+      });
+      await this.prisma.application.updateMany({
+        where: { bookingId: booking.id, status: 'PENDING' },
+        data: { status: 'DECLINED' },
+      });
+      for (const { hostId } of waiting) {
+        await this.notifications.notify(hostId, 'APPLICATION_DECLINED', { bookingId: booking.id });
+      }
+      if (to.status === 'EXPIRED') await this.notifications.notify(booking.guestId, type, { bookingId: booking.id });
+      this.notifications.bookingChanged(booking.id, [booking.guestId, ...waiting.map((a) => a.hostId)]);
+      return;
+    }
+
+    const tell = to.status === 'CANCELLED_BY_GUEST' ? booking.hostId : booking.guestId;
     await this.notifications.notify(tell, type, { bookingId: booking.id });
     this.notifications.bookingChanged(booking.id, [booking.guestId, booking.hostId]);
   }
@@ -445,18 +510,18 @@ export class BookingsService {
     await this.payments.refund(booking.id, split.refundCents);
 
     if (split.hostCents <= 0 || !payoutAt) return;
-    await this.payments.schedulePayout(booking.id, booking.hostId, split.hostCents, payoutAt);
+    await this.payments.schedulePayout(booking.id, hostIdOf(booking), split.hostCents, payoutAt);
     if (payoutAt <= this.clock.now()) await this.payments.sendPayoutIfDue(booking.id);
     else await this.timers.schedule('payout', booking.id, payoutAt);
   }
 
   /** Pushes the change to both participants and returns the fresh view for the caller. */
-  private changed(userId: string, booking: { id: string; guestId: string; hostId: string }): Promise<BookingView> {
-    this.notifications.bookingChanged(booking.id, [booking.guestId, booking.hostId]);
+  changed(userId: string, booking: { id: string; guestId: string; hostId: string | null }): Promise<BookingView> {
+    this.notifications.bookingChanged(booking.id, booking.hostId ? [booking.guestId, booking.hostId] : [booking.guestId]);
     return this.get(userId, booking.id);
   }
 
-  private logError(what: string, err: unknown): void {
+  logError(what: string, err: unknown): void {
     this.logger.error(`${what} failed`, err instanceof Error ? err.stack : String(err));
   }
 }

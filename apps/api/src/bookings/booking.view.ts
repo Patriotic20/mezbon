@@ -1,4 +1,4 @@
-import { NO_SHOW_WAIT_MS } from '@mezbon/shared';
+import { APPROVE_BEFORE_START_MS, NO_SHOW_WAIT_MS } from '@mezbon/shared';
 import { PERSON_SELECT, toPublicPerson } from '../common/person.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
@@ -13,6 +13,7 @@ export const BOOKING_INCLUDE = {
   },
   payout: { select: { status: true, amountCents: true, scheduledAt: true, sentAt: true } },
   review: { select: { rating: true, text: true, createdAt: true } },
+  _count: { select: { applications: { where: { status: { in: ['PENDING', 'APPROVED'] } } } } },
 } satisfies Prisma.BookingInclude;
 
 export type BookingRow = Prisma.BookingGetPayload<{ include: typeof BOOKING_INCLUDE }>;
@@ -26,7 +27,8 @@ export type BookingAction =
   | 'no-show'
   | 'complaint'
   | 'review'
-  | 'chat';
+  | 'chat'
+  | 'approve';
 
 /**
  * What the viewer may do with the booking right now. The single place the
@@ -37,6 +39,10 @@ export function actionsFor(b: BookingRow, side: Side, now: Date): BookingAction[
   const started = now >= b.startAt;
   switch (b.status) {
     case 'PENDING':
+      // An open request has nobody to chat with yet; the guest picks one of the hosts who applied.
+      if (b.hostId === null) {
+        return now.getTime() < b.startAt.getTime() - APPROVE_BEFORE_START_MS ? ['approve', 'cancel'] : ['cancel'];
+      }
       if (side === 'guest') return ['cancel', 'chat'];
       return now < b.respondBy ? ['accept', 'decline', 'chat'] : ['chat'];
     case 'CONFIRMED':
@@ -58,7 +64,7 @@ export function actionsFor(b: BookingRow, side: Side, now: Date): BookingAction[
   }
 }
 
-export function sideOf(b: { guestId: string; hostId: string }, userId: string): Side | null {
+export function sideOf(b: { guestId: string; hostId: string | null }, userId: string): Side | null {
   if (b.guestId === userId) return 'guest';
   if (b.hostId === userId) return 'host';
   return null;
@@ -68,7 +74,7 @@ export function sideOf(b: { guestId: string; hostId: string }, userId: string): 
 export function toBookingView(b: BookingRow, side: Side, now: Date) {
   // Phone numbers and social accounts open up only once the host has confirmed.
   const contactsOpen = b.confirmedAt !== null;
-  const profile = b.host.hostProfile;
+  const profile = b.host?.hostProfile ?? null;
 
   return {
     id: b.id,
@@ -83,7 +89,12 @@ export function toBookingView(b: BookingRow, side: Side, now: Date) {
     infants: b.infants,
     meetingPoint: b.meetingPoint,
     note: b.note,
-    city: profile?.city ?? null,
+    city: b.city ?? profile?.city ?? null,
+    language: b.language,
+    wishes: b.wishes,
+    hostGender: b.hostGender,
+    open: b.wishes !== null,
+    applicationsCount: b._count.applications,
     price: {
       totalCents: b.totalCents,
       totalUzs: b.totalUzs,
@@ -103,20 +114,28 @@ export function toBookingView(b: BookingRow, side: Side, now: Date) {
       ...toPublicPerson(b.guest, now),
       contacts: contactsOpen ? { phone: b.guest.phone } : null,
     },
-    host: {
-      ...toPublicPerson(b.host, now),
-      contacts: contactsOpen
-        ? {
-            phone: b.host.phone,
-            instagram: profile?.instagram ?? null,
-            telegram: profile?.telegram ?? null,
-            whatsapp: profile?.whatsapp ?? null,
-          }
-        : null,
-    },
+    host: b.host
+      ? {
+          ...toPublicPerson(b.host, now),
+          contacts: contactsOpen
+            ? {
+                phone: b.host.phone,
+                instagram: profile?.instagram ?? null,
+                telegram: profile?.telegram ?? null,
+                whatsapp: profile?.whatsapp ?? null,
+              }
+            : null,
+        }
+      : null,
     review: b.review,
     ...(side === 'host' ? { hostEarnedCents: b.hostEarnedCents, payout: b.payout } : {}),
   };
 }
 
 export type BookingView = ReturnType<typeof toBookingView>;
+
+/** The host of a booking that has one: every action past an open request needs it. */
+export function hostIdOf(b: { hostId: string | null }): string {
+  if (b.hostId === null) throw new Error('booking has no host yet');
+  return b.hostId;
+}

@@ -40,6 +40,9 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export const PAYOUT_STATUSES = ['SCHEDULED', 'SENT', 'CANCELLED'] as const;
 export type PayoutStatus = (typeof PAYOUT_STATUSES)[number];
 
+export const APPLICATION_STATUSES = ['PENDING', 'APPROVED', 'DECLINED', 'WITHDRAWN'] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
 export const COMPLAINT_STATUSES = ['OPEN', 'RESOLVED', 'REJECTED'] as const;
 export type ComplaintStatus = (typeof COMPLAINT_STATUSES)[number];
 
@@ -58,6 +61,14 @@ export const NOTIFICATION_TYPES = [
   'HOST_REJECTED',
   'COMPLAINT_OPENED',
   'COMPLAINT_RESOLVED',
+  /** Host: a guest posted an open request in your city. */
+  'REQUEST_NEW',
+  /** Guest: a host applied to your open request. */
+  'APPLICATION_NEW',
+  /** Host: the guest chose you. */
+  'APPLICATION_APPROVED',
+  /** Host: the guest chose someone else, or the request closed. */
+  'APPLICATION_DECLINED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -67,6 +78,8 @@ export const CITIES = {
   samarkand: { region: 'Samarqand', name: 'Samarqand' },
   bukhara: { region: 'Buxoro', name: 'Buxoro' },
   khiva: { region: 'Xorazm', name: 'Xiva' },
+  nukus: { region: 'Qoraqalpog‘iston', name: 'Nukus' },
+  namangan: { region: 'Namangan', name: 'Namangan' },
 } as const;
 export type CitySlug = keyof typeof CITIES;
 export const CITY_SLUGS = Object.keys(CITIES) as [CitySlug, ...CitySlug[]];

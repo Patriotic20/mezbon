@@ -3,6 +3,7 @@ import { maskContacts } from '@mezbon/shared';
 import { PrismaService } from '../common/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { RealtimeGateway } from '../notifications/realtime.gateway.js';
+import { hostIdOf } from './booking.view.js';
 import { BookingsService } from './bookings.service.js';
 
 const MESSAGE_SELECT = { id: true, bookingId: true, senderId: true, text: true, createdAt: true, readAt: true } as const;
@@ -47,7 +48,7 @@ export class ChatService {
       select: MESSAGE_SELECT,
     });
 
-    const recipient = side === 'guest' ? booking.hostId : booking.guestId;
+    const recipient = side === 'guest' ? hostIdOf(booking) : booking.guestId;
     this.realtime.emitToUser(recipient, 'message', message);
     this.realtime.emitToUser(userId, 'message', message);
 

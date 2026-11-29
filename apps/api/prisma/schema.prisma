@@ -65,6 +65,17 @@ enum PayoutStatus {
   CANCELLED
 }
 
+/// A host's offer to take a guest's open request.
+enum ApplicationStatus {
+  PENDING
+  /// The guest chose this host: the booking is theirs.
+  APPROVED
+  /// The guest chose someone else, cancelled, or the request ran out of time.
+  DECLINED
+  /// The host took the offer back.
+  WITHDRAWN
+}
+
 enum ComplaintStatus {
   OPEN
   RESOLVED
@@ -99,6 +110,7 @@ model User {
   reviewsGot     Review[]       @relation("reviewsGot")
   complaints     Complaint[]
   payouts        Payout[]
+  applications   Application[]
 }
 
 model UserLanguage {
@@ -154,18 +166,28 @@ model HostProfile {
   @@index([verificationStatus, city])
 }
 
+/// A tour. Either the guest asked one host directly, or posted an open request
+/// (no host yet) that the hosts of the city apply to; `hostId` is set once the guest approves one.
 model Booking {
-  id            String        @id @default(cuid())
+  id            String   @id @default(cuid())
   guestId       String
-  hostId        String
+  /// Empty while an open request waits for the guest to approve an applicant.
+  hostId        String?
+  /// City slug from @mezbon/shared CITIES.
+  city          String?
+  /// Open requests only: the language the guest needs (ISO 639-1),
+  /// what they want to do, and the host gender they asked for, if any.
+  language      String?
+  wishes        String?
+  hostGender    Gender?
   startAt       DateTime
   endAt         DateTime
   /// Calendar date of the start in Tashkent (YYYY-MM-DD), for the "3 requests per date" rule.
   tourDate      String
   durationHours Int
   adults        Int
-  children      Int           @default(0)
-  infants       Int           @default(0)
+  children      Int      @default(0)
+  infants       Int      @default(0)
   meetingPoint  String
   note          String?
 
@@ -197,17 +219,36 @@ model Booking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  guest      User        @relation("guestBookings", fields: [guestId], references: [id])
-  host       User        @relation("hostBookings", fields: [hostId], references: [id])
-  payment    Payment?
-  payout     Payout?
-  messages   Message[]
-  review     Review?
-  complaints Complaint[]
+  guest        User          @relation("guestBookings", fields: [guestId], references: [id])
+  host         User?         @relation("hostBookings", fields: [hostId], references: [id])
+  payment      Payment?
+  payout       Payout?
+  messages     Message[]
+  review       Review?
+  complaints   Complaint[]
+  applications Application[]
 
   @@index([guestId, tourDate, status])
   @@index([hostId, status])
   @@index([status, respondBy])
+  @@index([status, city])
+}
+
+model Application {
+  id        String            @id @default(cuid())
+  bookingId String
+  hostId    String
+  /// An optional note to the guest; contacts are masked out.
+  message   String?
+  status    ApplicationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  booking   Booking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  host      User              @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  /// One offer per host and request; withdrawing and applying again reuses it.
+  @@unique([bookingId, hostId])
+  @@index([hostId, status])
 }
 
 model Payment {
