@@ -10,6 +10,7 @@ import { Alert, Avatar, Badge, Button, Card, Empty, Input, Page, PageLoading, Te
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { useErrorText, useFormat } from "@/lib/hooks";
+import { formatPhone } from "@/lib/phone";
 
 const TABS = ["hosts", "complaints", "bookings", "payouts"] as const;
 
@@ -42,7 +43,7 @@ function HostsTab() {
                 {host.lastName} {host.firstName} {host.patronymic}
               </p>
               <p className="text-slate-600">
-                {host.email} · {host.phone} · {host.birthYear} · {t(`gender.${host.gender}`)}
+                {host.email} · {formatPhone(host.phone)} · {host.birthYear} · {t(`gender.${host.gender}`)}
               </p>
               <p className="mt-1 text-slate-600">
                 {host.hostProfile?.city} · {host.languages.map((l) => `${l.code} (${t(`levels.${l.level}`)})`).join(", ")}
@@ -105,13 +106,13 @@ function ComplaintsTab() {
               <div>
                 <dt className="text-slate-500">{t("admin.guest")}</dt>
                 <dd>
-                  {party(c.booking.guest)} · {c.booking.guest.phone ?? c.booking.guest.email}
+                  {party(c.booking.guest)} · {formatPhone(c.booking.guest.phone) || c.booking.guest.email}
                 </dd>
               </div>
               <div>
                 <dt className="text-slate-500">{t("admin.host")}</dt>
                 <dd>
-                  {party(c.booking.host)} · {c.booking.host.phone ?? c.booking.host.email}
+                  {party(c.booking.host)} · {formatPhone(c.booking.host.phone) || c.booking.host.email}
                 </dd>
               </div>
               <div>

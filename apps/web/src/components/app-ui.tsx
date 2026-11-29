@@ -24,6 +24,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Spinner as UiSpinner } from "@/components/ui/spinner";
 import { Textarea as UiTextarea } from "@/components/ui/textarea";
 import { useHref } from "@/lib/hooks";
+import { localDigits, maskPhone, PHONE_DIGITS, PHONE_EXAMPLE, PHONE_PATTERN, PHONE_PREFIX } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 /** Joins class names; later classes win over earlier ones that set the same property. */
@@ -193,6 +194,33 @@ const CONTROL = "h-12 rounded-2xl bg-card px-4 text-base text-ink placeholder:te
 export function Input({ className, id, ...props }: ComponentProps<typeof UiInput>) {
   const fieldId = useFieldId();
   return <UiInput id={id ?? fieldId} className={cn(CONTROL, className)} {...props} />;
+}
+
+/**
+ * A phone number typed into a fixed template: +998 (66) 147 25 36.
+ * `value` and `onChange` carry the number as it is stored, "+998661472536";
+ * an unfinished number is passed on unfinished, and the pattern stops the form.
+ */
+export function PhoneInput({ value, onChange, ...props }: Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type" | "pattern"> & { value: string; onChange: (value: string) => void }) {
+  const local = value.startsWith(PHONE_PREFIX) ? value.slice(PHONE_PREFIX.length).replace(/\D/g, "").slice(0, PHONE_DIGITS) : "";
+  return (
+    <Input
+      type="tel"
+      inputMode="tel"
+      autoComplete="tel"
+      placeholder={PHONE_EXAMPLE}
+      pattern={PHONE_PATTERN}
+      title={PHONE_EXAMPLE}
+      maxLength={PHONE_EXAMPLE.length}
+      className="tabular-nums"
+      {...props}
+      value={maskPhone(local)}
+      onChange={(e) => {
+        const next = localDigits(e.target.value);
+        if (next !== null) onChange(next ? PHONE_PREFIX + next : "");
+      }}
+    />
+  );
 }
 
 export function Textarea({ className, id, ...props }: ComponentProps<typeof UiTextarea>) {

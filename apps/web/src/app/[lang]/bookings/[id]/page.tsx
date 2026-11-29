@@ -11,6 +11,7 @@ import { HostCard, StatusBadge, tourToParams } from "@/components/host-bits";
 import { Alert, AppLink, Avatar, Button, Card, cx, Page, PageLoading, Stars, Textarea } from "@/components/app-ui";
 import { api } from "@/lib/api";
 import { useErrorText, useFormat } from "@/lib/hooks";
+import { formatPhone } from "@/lib/phone";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -227,9 +228,11 @@ function BookingView({ me }: { me: MeDto }) {
                 {contacts.map(([kind, value]) => (
                   <Row key={kind} label={t(`booking.contact.${kind}`)}>
                     {kind === "phone" ? (
-                      <a href={`tel:${value}`} className="text-brand-700 underline">
-                        {value}
+                      <a href={`tel:${value}`} className="text-brand-700 underline tabular-nums">
+                        {formatPhone(value)}
                       </a>
+                    ) : kind === "whatsapp" ? (
+                      <span className="tabular-nums">{formatPhone(value)}</span>
                     ) : (
                       value
                     )}

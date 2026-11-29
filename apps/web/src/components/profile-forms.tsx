@@ -15,9 +15,12 @@ import {
 } from "@mezbon/shared";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/hooks";
-import { Alert, Avatar, Badge, Button, Field, Input, Select, Textarea } from "./app-ui";
+import { Alert, Avatar, Badge, Button, Field, Input, PhoneInput, Select, Textarea } from "./app-ui";
 
 /** Saves through the API and puts the returned profile straight into the cache. */
+/** The server accepts people of 16 and older; the form offers the same range. */
+const MAX_BIRTH_YEAR = new Date().getFullYear() - 16;
+
 function useSaveMe<Vars>(request: (vars: Vars) => Promise<MeDto>) {
   const queryClient = useQueryClient();
   return useMutation({ mutationFn: request, onSuccess: (me) => queryClient.setQueryData(["me"], me) });
@@ -75,7 +78,16 @@ export function PersonalForm({ me, forHost = false }: { me: MeDto; forHost?: boo
           <Input maxLength={80} value={patronymic} onChange={(e) => setPatronymic(e.target.value)} />
         </Field>
         <Field label={t("profile.birthYear")} hint={forHost ? t("profile.birthYearHint") : undefined}>
-          <Input type="number" inputMode="numeric" min={1920} max={2015} required={forHost} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={1920}
+            max={MAX_BIRTH_YEAR}
+            required={forHost}
+            value={birthYear}
+            // A year has four digits; a number field alone would take any amount of them.
+            onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          />
         </Field>
         <Field label={t("common.gender")}>
           <Select value={gender} onChange={(e) => setGender(e.target.value as Gender)}>
@@ -164,13 +176,13 @@ export function PhotoForm({ me }: { me: MeDto }) {
 /** The number is saved as typed: confirming it by SMS waits for an SMS gateway. */
 export function PhoneForm({ me }: { me: MeDto }) {
   const t = useTranslations();
-  const [phone, setPhone] = useState(me.phone ?? "+998");
+  const [phone, setPhone] = useState(me.phone ?? "");
   const save = useSaveMe(() => api<MeDto>("/me", { method: "PATCH", body: { phone } }));
 
   return (
     <Form onSubmit={() => save.mutate(undefined)}>
-      <Field label={t("profile.phone")} hint={t("profile.phoneHint")}>
-        <Input type="tel" required pattern="\+[1-9][0-9]{8,14}" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ""))} />
+      <Field label={t("profile.phone")}>
+        <PhoneInput required value={phone} onChange={setPhone} />
       </Field>
       <Saved mutation={save} />
       <Button type="submit" variant="secondary" loading={save.isPending}>
@@ -232,7 +244,7 @@ export function HostProfileForm({ me }: { me: MeDto }) {
           <Input maxLength={60} value={telegram} onChange={(e) => setTelegram(e.target.value)} />
         </Field>
         <Field label="WhatsApp">
-          <Input maxLength={20} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+          <PhoneInput autoComplete="off" value={whatsapp} onChange={setWhatsapp} />
         </Field>
       </div>
       <p className="-mt-2 text-xs text-slate-500">{t("host.contactsHint")}</p>

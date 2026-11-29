@@ -308,8 +308,7 @@
     "removeLanguage": "Tilni olib tashlash",
     "uploadPhoto": "Rasm yuklash",
     "photoHint": "JPEG, PNG yoki WebP, 5 MB gacha. Yuzingiz aniq koʻringan rasm.",
-    "phone": "Telefon raqami",
-    "phoneHint": "Xalqaro formatda, masalan +998901234567."
+    "phone": "Telefon raqami"
   },
   "host": {
     "onboardingTitle": "Mezbon anketasi",

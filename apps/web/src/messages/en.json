@@ -308,8 +308,7 @@
     "removeLanguage": "Remove language",
     "uploadPhoto": "Upload a photo",
     "photoHint": "JPEG, PNG or WebP, up to 5 MB. A clear photo of your face.",
-    "phone": "Phone number",
-    "phoneHint": "In international format, e.g. +998901234567."
+    "phone": "Phone number"
   },
   "host": {
     "onboardingTitle": "Host profile",
