@@ -9,8 +9,8 @@ import { useAppT } from "@/lib/i18n-app";
 
 export default function PricingPage() {
   const { t, locale } = useAppT();
-  const [duration, setDuration] = useState(3);
-  const [adults, setAdults] = useState(2);
+  const [duration, setDuration] = useState(2);
+  const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(1);
   const calc = useMemo(
     () => quote({ durationHours: duration, party: { adults, children, infants: 0 } }),

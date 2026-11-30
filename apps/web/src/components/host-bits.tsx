@@ -22,7 +22,7 @@ export interface TourChoice {
   children: number;
 }
 
-export const DEFAULT_TOUR: TourChoice = { city: "", date: "", time: "10:00", durationHours: 3, adults: 2, children: 0 };
+export const DEFAULT_TOUR: TourChoice = { city: "", date: "", time: "10:00", durationHours: 2, adults: 1, children: 0 };
 
 export function tourFromParams(params: URLSearchParams): TourChoice {
   const int = (key: string, fallback: number) => {
