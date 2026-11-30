@@ -4,6 +4,7 @@
  * types at compile time (see apps/api/src/contract.ts), so the two cannot drift apart.
  */
 import type {
+  ApplicationStatus,
   BookingStatus,
   CitySlug,
   ComplaintStatus,
@@ -100,7 +101,17 @@ export interface QuoteDto {
 }
 
 export type BookingSide = 'guest' | 'host';
-export type BookingAction = 'accept' | 'decline' | 'cancel' | 'complete' | 'no-show' | 'complaint' | 'review' | 'chat';
+export type BookingAction =
+  | 'accept'
+  | 'decline'
+  | 'cancel'
+  | 'complete'
+  | 'no-show'
+  | 'complaint'
+  | 'review'
+  | 'chat'
+  /** Open request: the guest may pick one of the hosts who applied. */
+  | 'approve';
 
 export interface ReviewDto {
   rating: number;
@@ -128,6 +139,14 @@ export interface BookingDto {
   meetingPoint: string;
   note: string | null;
   city: string | null;
+  /** Open requests: what the guest asked for. Null on a booking made with one host. */
+  language: string | null;
+  wishes: string | null;
+  hostGender: Gender | null;
+  /** True when the booking started as an open request. */
+  open: boolean;
+  /** Hosts who have applied and not withdrawn. */
+  applicationsCount: number;
   price: {
     totalCents: number;
     totalUzs: number;
@@ -146,13 +165,54 @@ export interface BookingDto {
   createdAt: string;
   /** `contacts` is null until the host has confirmed. */
   guest: PublicPersonDto & { contacts: { phone: string | null } | null };
-  host: PublicPersonDto & {
-    contacts: { phone: string | null; instagram: string | null; telegram: string | null; whatsapp: string | null } | null;
-  };
+  /** Null while an open request waits for the guest to approve a host. */
+  host:
+    | (PublicPersonDto & {
+        contacts: { phone: string | null; instagram: string | null; telegram: string | null; whatsapp: string | null } | null;
+      })
+    | null;
   review: ReviewDto | null;
   /** Host side only. */
   hostEarnedCents?: number | null;
   payout?: { status: PayoutStatus; amountCents: number; scheduledAt: string; sentAt: string | null } | null;
+}
+
+export interface ApplicationDto {
+  id: string;
+  bookingId: string;
+  status: ApplicationStatus;
+  message: string | null;
+  createdAt: string;
+  host: PublicHostDto;
+  /** Guest side: the host speaks the language and is of the gender asked for. */
+  matchesNeeds: boolean;
+}
+
+/** An open request in a host's city, as that host sees it in their feed. */
+export interface OpenRequestDto {
+  id: string;
+  city: string;
+  language: string;
+  wishes: string;
+  hostGender: Gender | null;
+  startAt: string;
+  endAt: string;
+  durationHours: number;
+  adults: number;
+  children: number;
+  infants: number;
+  meetingPoint: string;
+  /** What this host would receive: the same for every host. */
+  hostShareCents: number;
+  totalCents: number;
+  uzsPerUsd: number;
+  /** Applications are accepted until then. */
+  respondBy: string;
+  createdAt: string;
+  applicationsCount: number;
+  guest: PublicPersonDto;
+  speaksLanguage: boolean;
+  myApplication: { id: string; status: ApplicationStatus; message: string | null; createdAt: string } | null;
 }
 
 export interface MessageDto {
@@ -212,7 +272,8 @@ export interface AdminBookingDto {
   platformEarnedCents: number | null;
   createdAt: string;
   guest: AdminPartyDto;
-  host: AdminPartyDto;
+  /** Null for an open request no host has been approved for yet. */
+  host: AdminPartyDto | null;
   payment: { status: PaymentStatus; provider: string; amountUzs: number; refundedCents: number } | null;
   payout: { status: PayoutStatus; amountCents: number; scheduledAt: string; sentAt: string | null } | null;
 }
@@ -224,7 +285,7 @@ export interface AdminComplaintDto {
   resolution: string | null;
   createdAt: string;
   author: AdminPartyDto;
-  booking: { id: string; status: BookingStatus; startAt: string; totalCents: number; guest: AdminPartyDto; host: AdminPartyDto };
+  booking: { id: string; status: BookingStatus; startAt: string; totalCents: number; guest: AdminPartyDto; host: AdminPartyDto | null };
 }
 
 export interface AdminPayoutDto {

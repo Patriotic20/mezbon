@@ -16,6 +16,8 @@ export const FREE_CANCEL_BEFORE_MS = 24 * HOUR_MS;
 export const NO_SHOW_WAIT_MS = 30 * MINUTE_MS;
 /** After the tour ends the guest has this long to confirm or complain; then it completes by itself. */
 export const AUTO_COMPLETE_AFTER_MS = 24 * HOUR_MS;
+/** A guest has to choose among the hosts who applied to an open request this long before the tour. */
+export const APPROVE_BEFORE_START_MS = HOUR_MS;
 /** A guest may have this many unanswered or confirmed requests for one calendar date. */
 export const MAX_ACTIVE_REQUESTS_PER_DATE = 3;
 

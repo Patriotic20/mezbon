@@ -2,154 +2,92 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* There is no dark theme yet. This keeps the `dark:` classes inside shadcn
-   components tied to a `.dark` class nobody sets, instead of the visitor's OS setting. */
+/* No dark theme yet: shadcn `dark:` classes follow a `.dark` class nobody sets. */
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Meezbon.uz design system, palette "Feruza" (60 / 30 / 10), by the team's designer:
-    60  surface  #F2F6F7  light surfaces: pages, cards, forms, dashboards
-    30  brand    #0C5468  Samarkand turquoise: nav, hero, footer, dark bands
-    10  sun      #F2A93B  saffron: primary action, active state, badges
-    ink          #0D1B2A  headings and body; #4A5A68 for secondary text
-  Saffron is never text on a light surface (1.8:1) and never carries white text:
-  on saffron the text is ink.
-  Type: Inter Tight (display + UI), Source Serif 4 italic for single emphasised phrases.
+  Meezbon.uz design system, palette "Feruza" (60 / 30 / 10):
+    60  surface   #F2F6F7  light surfaces: pages, cards, forms, dashboards
+    30  brand     #0C5468  Samarkand turquoise: nav, hero, footer, dark bands
+    10  accent    #F2A93B  saffron: primary action, active state, badges
+    text ink      #0D1B2A  headings and body; muted #4A5A68 for secondary text
+  Saffron is never text on light surfaces (1.8:1); on brand only at large size.
+  Status colours are separate from the brand (see StatusPill).
+  Type: Inter Tight (display + UI), Source Serif 4 (editorial italic).
 */
-@theme {
-  --color-surface: #f2f6f7;
-  --color-ink: #0d1b2a;
-  --color-line: #d9e3e6;
-  --color-sun: #f2a93b;
-  --color-sun-deep: #e0952a;
+@theme inline {
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-league: var(--font-league), sans-serif;
+  /* Legacy aliases for pages not yet redesigned. */
+  --font-nunito: var(--font-inter-tight), system-ui, sans-serif;
+  --font-gate: var(--font-inter-tight), system-ui, sans-serif;
 
-  /* `brand` is the turquoise; the numbered steps are tints and shades around it. */
+  --color-surface: #f2f6f7;
+  --color-card: #ffffff;
   --color-brand: #0c5468;
   --color-brand-deep: #0a4556;
   --color-brand-light: #9fd3da;
-  --color-brand-50: #eef6f7;
-  --color-brand-100: #d9ecef;
-  --color-brand-200: #bfe0e5;
-  --color-brand-300: #9fd3da;
-  --color-brand-400: #5fa9b6;
-  --color-brand-500: #2c7f92;
-  --color-brand-600: #0c5468;
-  --color-brand-700: #0a4556;
-  --color-brand-800: #083a48;
-  --color-brand-900: #0d1b2a;
+  --color-ink: #0d1b2a;
+  --color-muted: #4a5a68;
+  --color-line: #d9e3e6;
+  --color-sun: #f2a93b;
+  --color-sun-deep: #e0952a;
+  --color-white: #ffffff;
 
-  /* Cool neutrals for hairlines and quiet fills. */
-  --color-sand-50: #f2f6f7;
-  --color-sand-100: #e8eef0;
-  --color-sand-200: #d9e3e6;
-  --color-sand-300: #c5d2d7;
-
-  /* Body greys follow the ink, so text set in `slate-*` matches the palette. */
-  --color-slate-400: #7b8894;
-  --color-slate-500: #4a5a68;
-  --color-slate-600: #3d4c59;
-  --color-slate-700: #2a3947;
-  --color-slate-800: #1a2836;
-  --color-slate-900: #0d1b2a;
+  /* Earlier token names, remapped to Feruza so older classes stay consistent. */
+  --color-lake: #0c5468;
+  --color-lake-deep: #0a4556;
+  --color-lake-light: #9fd3da;
+  --color-navy: #0d1b2a;
+  --color-navy-2: #0a4556;
+  --color-lapis: #0d1b2a;
+  --color-lapis-deep: #0d1b2a;
+  --color-lapis-mist: #9fd3da;
+  --color-lime: #ffffff;
+  --color-lime-shade: #f2f6f7;
+  --color-ink-soft: #4a5a68;
+  --color-apricot: #f2a93b;
+  --color-apricot-deep: #e0952a;
+  --color-silver: #9fd3da;
 }
 
-/* shadcn/ui semantic tokens, mapped onto the palette above.
-   Components in src/components/ui read only these. */
-:root {
-  --background: var(--color-surface);
-  --foreground: var(--color-ink);
-  --card: #ffffff;
-  --card-foreground: var(--color-ink);
-  --popover: #ffffff;
-  --popover-foreground: var(--color-ink);
-  --primary: var(--color-brand);
-  --primary-foreground: #ffffff;
-  --secondary: var(--color-sand-100);
-  --secondary-foreground: var(--color-ink);
-  --muted: var(--color-sand-100);
-  --muted-foreground: #4a5a68;
-  --accent: var(--color-brand-50);
-  --accent-foreground: var(--color-brand-deep);
-  --destructive: #9a3412;
-  --border: var(--color-line);
-  --input: var(--color-line);
-  --ring: var(--color-brand);
-  --radius: 1rem;
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #0c5468 #f2f6f7;
+  background: #0a4556;
 }
 
-@theme inline {
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, serif;
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.375);
-  --radius-md: calc(var(--radius) * 0.5);
-  --radius-lg: calc(var(--radius) * 0.75);
-  --radius-xl: calc(var(--radius) * 0.875);
-  --radius-2xl: var(--radius);
-  --radius-3xl: calc(var(--radius) * 1.5);
-  --radius-4xl: calc(var(--radius) * 2);
+body {
+  background-color: #f2f6f7;
+  color: #0d1b2a;
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    @apply font-sans;
-    scroll-behavior: smooth;
-    scrollbar-color: #0c5468 #f2f6f7;
-    /* The colour behind the page when it overscrolls: it continues the footer. */
-    background: #0a4556;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  ::selection {
-    background: #f2a93b;
-    color: #0d1b2a;
-  }
-  a {
-    text-underline-offset: 0.22em;
-  }
+::selection {
+  background: #f2a93b;
+  color: #0d1b2a;
+}
 
-  /* Number inputs without spinners: the steppers are our own buttons. */
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    appearance: none;
-    margin: 0;
-  }
+:focus-visible {
+  outline: 2px solid #0c5468;
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.22em;
 }
 
 @layer components {
-  /* ---------- Raised white surface ---------- */
-  .surface-card {
+  /* ---------- Card on light surfaces ---------- */
+  .card {
     background: #ffffff;
     border: 1px solid #d9e3e6;
     box-shadow:
       0 1px 2px rgb(13 27 42 / 0.04),
       0 10px 28px rgb(13 27 42 / 0.06);
   }
-
-  /* ---------- Floating nav: brand glass, readable on photos and on light pages ---------- */
+  /* ---------- Floating nav: brand glass, readable on photos and light pages ---------- */
   .nav-bar {
     background: rgb(12 84 104 / 0.92);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
@@ -157,11 +95,15 @@
     border: 1px solid rgb(255 255 255 / 0.16);
     box-shadow: 0 10px 30px rgb(10 69 86 / 0.25);
   }
-
-  /* ---------- Glass over photographs and dark bands ---------- */
+  /* ---------- Liquid glass (after H2) ---------- */
   .glass {
     position: relative;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)), rgb(12 31 58 / 0.22);
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 0.2),
+        rgb(255 255 255 / 0.06)
+      ),
+      rgb(12 31 58 / 0.22);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
     border: 1px solid rgb(255 255 255 / 0.28);
@@ -171,21 +113,29 @@
   }
   .glass-dark {
     position: relative;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03)), rgb(12 31 58 / 0.55);
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 0.1),
+        rgb(255 255 255 / 0.03)
+      ),
+      rgb(12 31 58 / 0.55);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
     border: 1px solid rgb(255 255 255 / 0.16);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
   }
   @media (prefers-reduced-transparency: reduce) {
-    .glass,
+    .glass {
+      background: #0a4556;
+      backdrop-filter: none;
+    }
     .glass-dark {
       background: #0a4556;
       backdrop-filter: none;
     }
   }
 
-  /* ---------- Rolling pill button: the label rolls up, the arrow turns ---------- */
+  /* ---------- Rolling pill button (after A8 + H2) ---------- */
   .btn-roll {
     display: inline-flex;
     align-items: center;
@@ -217,6 +167,18 @@
   }
   .btn-white:hover {
     background: #f2a93b;
+  }
+  /* Secondary action on light surfaces. */
+  .btn-brand {
+    background: #0c5468;
+    color: #ffffff;
+  }
+  .btn-brand:hover {
+    background: #0a4556;
+  }
+  .btn-brand .btn-dot {
+    background: #ffffff;
+    color: #0c5468;
   }
   .btn-label {
     position: relative;
@@ -266,25 +228,16 @@
     }
   }
 
-  /* ---------- Bracket label: [ 01 ] ---------- */
+  /* ---------- Bracket label (after H7) ---------- */
   .tag {
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-
-  /* ---------- Page and section headings ---------- */
-  .display {
-    font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
 }
 
-/* ---------- Manifesto: words fill in as they scroll into place ---------- */
+/* ---------- Statement: words fill in as they scroll into place ---------- */
 .fill-word {
   color: #0d1b2a;
 }
@@ -309,7 +262,7 @@
   }
 }
 
-/* ---------- Hero entrance (content is visible by default) ---------- */
+/* ---------- Hero entrance (content visible by default) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -332,7 +285,7 @@
   }
 }
 
-/* ---------- Horizontal lane of cards ---------- */
+/* ---------- Horizontal lane ---------- */
 .lane {
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
@@ -341,3 +294,182 @@
 .lane > * {
   scroll-snap-align: start;
 }
+
+/* ---------- Knock: navy circle spreads from the button before navigating ---------- */
+.knock {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0c5468;
+  clip-path: circle(0 at var(--kx) var(--ky));
+  animation: knock 0.6s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes knock {
+  to {
+    clip-path: circle(150% at var(--kx) var(--ky));
+  }
+}
+
+/* ===== Scroll scenes (landing) ===== */
+/* Hero: pinned for a short scroll; veil melts, photo settles, headline recedes. */
+.scroll-hero { height: 175vh; }
+.scroll-hero__stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.scroll-hero__bg {
+  transform: translate3d(0, calc(var(--p, 0) * 3%), 0) scale(calc(1.12 - var(--p, 0) * 0.12));
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.scroll-hero__veil {
+  background: rgb(10 69 86 / 0.18);
+  -webkit-backdrop-filter: blur(4px) saturate(1.05);
+  backdrop-filter: blur(4px) saturate(1.05);
+  opacity: clamp(0, 1 - var(--p, 0) * 4, 1);
+  pointer-events: none;
+}
+.scroll-hero__head {
+  transform: translate3d(0, calc(var(--p, 0) * -16vh), 0) scale(calc(1 - var(--p, 0) * 0.08));
+  opacity: clamp(0, 1 - (var(--p, 0) - 0.5) * 2.4, 1);
+  will-change: transform, opacity;
+}
+@media (max-width: 767px) { .scroll-hero { height: 150vh; } }
+
+/* City lane: vertical scroll drives the rail sideways while the section is pinned. */
+.city-lane { height: calc(100vh + var(--travel, 0px)); }
+.city-lane__stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.city-lane__rail {
+  transform: translate3d(calc(var(--p, 0) * var(--travel, 0px) * -1), 0, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hero { height: auto; }
+  .scroll-hero__stage { position: relative; min-height: 100svh; height: auto; }
+  .scroll-hero__veil { display: none; }
+  .scroll-hero__bg, .scroll-hero__head { transform: none; opacity: 1; }
+  .city-lane { height: auto; padding-bottom: 5rem; }
+  .city-lane__stage { position: static; height: auto; }
+  .city-lane__rail { transform: none; width: auto; overflow-x: auto; scroll-snap-type: x proximity; }
+  .city-lane__rail > li { scroll-snap-align: start; }
+}
+
+/* ===== Soft exit: content leaving through the top of the screen ===== */
+/* Like a page being closed: only the content blocks (never the section
+   backgrounds) drift up a little, fade and soften while they scroll out.
+   Pure CSS scroll-driven animation; browsers without it simply skip it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-exit-blur] > section:not(.scroll-hero) > *:not(.absolute),
+    .scroll-hero__finder {
+      animation: soft-exit linear both;
+      animation-timeline: view();
+      /* Starts only once half the block is already off screen, so buttons
+         and links never go soft while they are still within reach. */
+      animation-range: exit 50% exit 100%;
+    }
+  }
+}
+@keyframes soft-exit {
+  to { transform: translateY(-24px); opacity: 0.2; filter: blur(2.5px); }
+}
+
+/* ---------- Used by the admin screens (shared app-ui components) ---------- */
+@layer components {
+  .surface-card {
+    background: #ffffff;
+    border: 1px solid #d9e3e6;
+    box-shadow:
+      0 1px 2px rgb(13 27 42 / 0.04),
+      0 10px 28px rgb(13 27 42 / 0.06);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+}
+
+/* ---------- shadcn/ui tokens (admin screens), mapped onto the Feruza palette ---------- */
+@theme {
+  --color-brand-50: #eef6f7;
+  --color-brand-100: #d9ecef;
+  --color-brand-200: #bfe0e5;
+  --color-brand-300: #9fd3da;
+  --color-brand-400: #5fa9b6;
+  --color-brand-500: #2c7f92;
+  --color-brand-600: #0c5468;
+  --color-brand-700: #0a4556;
+  --color-brand-800: #083a48;
+  --color-brand-900: #0d1b2a;
+
+  --color-sand-50: #f2f6f7;
+  --color-sand-100: #e8eef0;
+  --color-sand-200: #d9e3e6;
+  --color-sand-300: #c5d2d7;
+
+  --color-slate-400: #7b8894;
+  --color-slate-500: #4a5a68;
+  --color-slate-600: #3d4c59;
+  --color-slate-700: #2a3947;
+  --color-slate-800: #1a2836;
+  --color-slate-900: #0d1b2a;
+}
+
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-sand-100);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-sand-100);
+  --muted-foreground: #4a5a68;
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-brand-deep);
+  --destructive: #9a3412;
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-brand);
+  --radius: 1rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  /* `muted` stays the Feruza text grey (#4A5A68): shadcn fills use `bg-sand-100` instead of `bg-muted`. */
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.375);
+  --radius-md: calc(var(--radius) * 0.5);
+  --radius-lg: calc(var(--radius) * 0.75);
+  --radius-xl: calc(var(--radius) * 0.875);
+  --radius-2xl: var(--radius);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 2);
+}
+

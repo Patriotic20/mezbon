@@ -1,165 +1,196 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, Lock, MapPin, Star } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import type { HostReviewDto, PublicHostDto } from "@mezbon/shared";
-import { Alert, Avatar, Card, Page, PageLoading, Stars } from "@/components/app-ui";
-import { BookingForm } from "@/components/booking-form";
-import { ActiveNowBadge, HostPortrait } from "@/components/host-bits";
-import { api } from "@/lib/api";
-import { useErrorText, useFormat } from "@/lib/hooks";
+import React, { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "@/components/locale-link";
+import { useParams } from "@/lib/nav";
+import { ArrowLeft, BadgeCheck, Lock, MapPin } from "lucide-react";
+import AppShell from "@/components/app/AppShell";
+import { Empty, Panel, Skeleton, Stars } from "@/components/app/ui";
+import { api, type Host, type Review } from "@/lib/api";
+import { ageFromBirthYear } from "@/lib/booking-rules";
+import { DURATIONS, MAX_GROUP, formatUsd, quote } from "@/lib/pricing";
+import { cityName, cityRegion, languageName } from "@/lib/geo";
+import { useAppT } from "@/lib/i18n-app";
 
-const sectionTitle = "font-display text-xl font-bold tracking-[-0.01em] text-ink";
-const chip = "rounded-full bg-ink/5 px-3.5 py-1.5 text-sm font-semibold text-ink";
-
-export default function HostPage() {
+function HostProfilePageInner() {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslations();
-  const router = useRouter();
-  const format = useFormat();
-  const errorText = useErrorText();
+  const { t, locale } = useAppT();
+  const [host, setHost] = useState<Host | null | undefined>(undefined);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
-  const host = useQuery({ queryKey: ["host", id], queryFn: () => api<PublicHostDto>(`/hosts/${id}`) });
-  const reviews = useQuery({ queryKey: ["host-reviews", id], queryFn: () => api<HostReviewDto[]>(`/hosts/${id}/reviews`) });
+  useEffect(() => {
+    api.getHost(id).then(setHost).catch(() => setHost(null));
+    api.listReviews(id).then(setReviews).catch(() => setReviews([]));
+  }, [id]);
 
-  if (host.error) {
+  if (host === undefined)
     return (
-      <Page narrow>
-        <Alert tone="danger">{errorText(host.error)}</Alert>
-      </Page>
+      <AppShell wide>
+        <div className="grid lg:grid-cols-[1fr_420px] gap-10">
+          <Skeleton className="h-[520px]" />
+          <Skeleton className="h-[520px]" />
+        </div>
+      </AppShell>
     );
-  }
-  if (!host.data) return <PageLoading />;
-  const h = host.data;
-  const label = (ns: "cities" | "languages", key: string) => (t.has(`${ns}.${key}`) ? t(`${ns}.${key}`) : key);
+
+  if (host === null)
+    return (
+      <AppShell>
+        <Empty text={t.host.notFound}>
+          <Link href="/hosts" className="font-semibold text-brand hover:underline">{t.search.title}</Link>
+        </Empty>
+      </AppShell>
+    );
 
   return (
-    <Page>
-      <button type="button" onClick={() => router.back()} className="mb-5 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden />
-        {t("common.back")}
-      </button>
-      <div className="grid gap-8 lg:grid-cols-[1fr_26rem]">
-        <div className="space-y-8">
-          <div className="grid gap-6 sm:grid-cols-[15rem_1fr] sm:items-center">
-            <div className="relative aspect-square w-60 max-w-full overflow-hidden rounded-3xl">
-              <HostPortrait host={h} />
+    <AppShell wide>
+      <Link href="/hosts" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
+        <ArrowLeft className="w-4 h-4" aria-hidden /> {t.common.back}
+      </Link>
+
+      <div className="mt-6 grid lg:grid-cols-[minmax(0,1fr)_440px] gap-10 items-start">
+        <div className="min-w-0 flex flex-col gap-8">
+          <div className="grid sm:grid-cols-[240px_1fr] gap-6 items-end">
+            <div className="relative aspect-[4/5] rounded-[24px] overflow-hidden">
+              <Image src={host.photoUrl} alt={`${host.firstName} ${host.lastName}`} fill priority sizes="240px" className="object-cover object-[center_22%]" />
             </div>
             <div className="min-w-0">
-              {h.activeNow ? (
-                <ActiveNowBadge className="mb-3" />
-              ) : (
-                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-ink/[0.07] px-3 py-1.5 text-xs font-bold text-muted-foreground">
-                  <span className="size-2 rounded-full bg-ink/30" aria-hidden />
-                  {t("hosts.notActiveNow")}
+              {host.isActiveNow && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sun text-navy px-3 py-1 text-xs font-bold">
+                  <span className="w-2 h-2 rounded-full bg-navy" aria-hidden /> {t.common.activeNow}
                 </span>
               )}
-              <h1 className="display text-[clamp(2.5rem,5vw,4.25rem)] text-ink">
-                {h.firstName} {h.lastName}
+              <h1 className="mt-3 font-display font-bold text-[clamp(2.5rem,5vw,4rem)] leading-[0.98] tracking-[-0.035em]">
+                {host.firstName} {host.lastName}
               </h1>
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink">
-                {h.age !== null && <span>{t("hosts.age", { age: h.age })}</span>}
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="size-4 shrink-0" aria-hidden />
-                  {label("cities", h.city)}
-                  {t.has(`regions.${h.city}`) && `, ${t(`regions.${h.city}`)}`}
+                <span>{t.common.age(ageFromBirthYear(host.birthYear))}</span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-4 h-4" aria-hidden />
+                  {cityName(host.city, locale)}, {cityRegion(host.city, locale)}
                 </span>
-                {/* Only hosts who passed moderation have a public profile. */}
-                <span className="inline-flex items-center gap-1.5">
-                  <BadgeCheck className="size-4 shrink-0 text-brand" aria-hidden />
-                  {t("hosts.verifiedShort")}
-                </span>
+                {host.verification === "verified" && (
+                  <span className="inline-flex items-center gap-1">
+                    <BadgeCheck className="w-4 h-4 text-brand" aria-hidden /> {t.common.verified}
+                  </span>
+                )}
               </p>
-              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="inline-flex gap-0.5" aria-hidden>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} className={n <= Math.round(h.ratingAvg) ? "size-[18px] fill-sun text-sun" : "size-[18px] fill-ink/10 text-ink/10"} />
-                  ))}
-                </span>
-                {h.ratingCount > 0 && <span className="font-bold tabular-nums text-ink">{h.ratingAvg.toFixed(2)}</span>}
-                <span className="text-muted-foreground">
-                  {h.ratingCount > 0 && "· "}
-                  {t("hosts.reviews", { count: h.ratingCount })}
-                </span>
-              </p>
-              {h.avgResponseMinutes !== null && (
-                <p className="mt-1.5 text-sm text-muted-foreground">{t("hosts.respondsUsually", { minutes: Math.max(1, h.avgResponseMinutes) })}</p>
+              {host.reviewsCount > 0 && (
+                <p className="mt-2 flex items-center gap-2 text-ink">
+                  <Stars value={host.rating} /> <span className="font-semibold tabular-nums">{host.rating.toFixed(2)}</span>
+                  <span className="text-muted">· {t.common.reviews(host.reviewsCount)}</span>
+                </p>
               )}
+              <p className="mt-1 text-sm text-muted">{t.common.respondsIn(host.responseMinutes)}</p>
             </div>
           </div>
 
-          <Card className="space-y-7">
-            <section>
-              <h2 className={sectionTitle}>{t("hosts.about")}</h2>
-              <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-ink">{h.bio}</p>
-              {h.interests.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {h.interests.map((interest) => (
-                    <li key={interest} className={chip}>
-                      {interest}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section>
-              <h2 className="font-semibold text-ink">{t("hosts.speaks")}</h2>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {h.languages.map((l) => (
-                  <li key={l.code} className={chip}>
-                    {label("languages", l.code)} <span className="font-normal text-muted-foreground">· {t(`levels.${l.level}`)}</span>
-                  </li>
+          <Panel>
+            <h2 className="font-display font-bold text-2xl">{t.host.about}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-ink max-w-[65ch]">{host.bio}</p>
+            {host.interests.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2" aria-label={t.host.interests}>
+                {host.interests.map((x) => (
+                  <span key={x} className="rounded-full bg-ink/5 px-3 py-1.5 text-sm">{x}</span>
                 ))}
-              </ul>
-            </section>
-
-            <section className="rounded-2xl bg-ink/5 px-5 py-4">
-              <h2 className="font-semibold text-ink">{t("hosts.walkTitle")}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("hosts.walkText")}</p>
-            </section>
-
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex gap-2.5">
-                <Lock className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
-                {t("hosts.phoneNote")}
-              </li>
-              <li className="flex gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
-                {t("hosts.meetingNote")}
-              </li>
-            </ul>
-          </Card>
-
-          <Card>
-            <h2 className={sectionTitle}>{t("hosts.reviewsTitle")}</h2>
-            {reviews.data?.length ? (
-              <ul className="mt-5 space-y-5">
-                {reviews.data.map((review) => (
-                  <li key={review.id} className="flex gap-3">
-                    <Avatar name={review.author.firstName} src={review.author.photoUrl} size={44} />
-                    <div>
-                      <p className="flex flex-wrap items-center gap-x-2 font-semibold text-ink">
-                        {review.author.firstName} <Stars value={review.rating} />
-                        <span className="text-sm font-normal text-muted-foreground">{format.date(review.createdAt)}</span>
-                      </p>
-                      {review.text && <p className="mt-1 leading-relaxed text-ink">{review.text}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-muted-foreground">{t("hosts.noReviews")}</p>
+              </div>
             )}
-          </Card>
+            <h3 className="mt-7 font-semibold">{t.host.languages}</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {host.languages.map((l) => (
+                <li key={l.code} className="rounded-full bg-ink/5 px-3 py-1.5 text-sm">
+                  {languageName(l.code)} <span className="text-muted">· {t.levels[l.level]}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 rounded-2xl bg-ink/5 p-4">
+              <p className="font-semibold">{t.tourType.walk_only}</p>
+              <p className="mt-1 text-sm text-muted">{t.tourTypeNote.walk_only}</p>
+            </div>
+            <p className="mt-5 text-sm text-muted flex gap-2">
+              <Lock className="w-4 h-4 mt-0.5 shrink-0" aria-hidden /> {t.host.contactsHidden}
+            </p>
+            <p className="mt-2 text-sm text-muted flex gap-2">
+              <MapPin className="w-4 h-4 mt-0.5 shrink-0" aria-hidden /> {t.host.meeting}
+            </p>
+          </Panel>
+
+          <Panel>
+            <h2 className="font-display font-bold text-2xl">{t.host.priceTable}</h2>
+            <p className="mt-2 text-sm text-muted">{t.host.priceTableNote} {t.host.seasonNote}</p>
+            <div className="mt-5 overflow-x-auto -mx-2 px-2">
+              <table className="w-full min-w-[520px] text-sm tabular-nums">
+                <thead>
+                  <tr className="text-muted">
+                    <th scope="col" className="text-left font-medium py-2 pr-3">{t.host.duration}</th>
+                    {Array.from({ length: MAX_GROUP }, (_, i) => (
+                      <th key={i} scope="col" className="text-right font-medium py-2 px-2">{t.host.people(i + 1)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {DURATIONS.map((d) => (
+                    <tr key={d} className="border-t border-line">
+                      <th scope="row" className="text-left font-semibold py-2.5 pr-3">{t.common.hours(d)}</th>
+                      {Array.from({ length: MAX_GROUP }, (_, i) => (
+                        <td key={i} className="text-right py-2.5 px-2">
+                          {formatUsd(quote({ durationHours: d, party: { adults: i + 1, children: 0, infants: 0 } }).tourUsd)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+
+          <Panel>
+            <h2 className="font-display font-bold text-2xl">{t.host.reviewsTitle}</h2>
+            {reviews.length === 0 ? (
+              <p className="mt-3 text-muted">{t.host.noReviews}</p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-5">
+                {reviews.map((r) => (
+                  <li key={r.id} className="border-t border-line pt-4 first:border-0 first:pt-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-semibold">{r.guestName}</span>
+                      <span className="text-sm text-muted tabular-nums">{r.date}</span>
+                    </div>
+                    <Stars value={r.rating} />
+                    <p className="mt-1.5 text-ink leading-relaxed">{r.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
         </div>
 
-        <div className="lg:sticky lg:top-28 lg:h-fit">
-          <BookingForm host={h} />
+        <div className="lg:sticky lg:top-28">
+          <section className="card rounded-[28px] p-6 md:p-7 flex flex-col gap-4" aria-labelledby="rq-cta">
+            <h2 id="rq-cta" className="font-display font-bold text-3xl tracking-[-0.02em] text-balance">
+              {t.flow.profileTitle(cityName(host.city, locale))}
+            </h2>
+            <p className="text-ink leading-relaxed">{t.flow.profileNote(host.firstName)}</p>
+            <p className="text-sm text-muted">{t.flow.payNote}</p>
+            <Link
+              href={`/request/new?city=${host.city}`}
+              className="inline-flex items-center justify-center py-3.5 rounded-full bg-sun text-navy font-semibold hover:bg-sun-deep transition-colors"
+            >
+              {t.flow.profileCta}
+            </Link>
+          </section>
         </div>
       </div>
-    </Page>
+    </AppShell>
+  );
+}
+
+/** useParams() must sit under Suspense with Next 16 cache components. */
+export default function HostProfilePage() {
+  return (
+    <Suspense>
+      <HostProfilePageInner />
+    </Suspense>
   );
 }

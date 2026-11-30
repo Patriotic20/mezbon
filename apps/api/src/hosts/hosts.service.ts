@@ -21,15 +21,15 @@ const PAGE_SIZE = 12;
 /** Search ranks every candidate in memory; fine while a city has tens of hosts, not thousands. */
 const MAX_CANDIDATES = 500;
 
-const HOST_SELECT = {
+export const HOST_SELECT = {
   ...PERSON_SELECT,
   lastName: true,
   languages: { select: { code: true, level: true }, orderBy: { code: 'asc' } },
   hostProfile: true,
 } satisfies Prisma.UserSelect;
 
-type HostRow = Prisma.UserGetPayload<{ select: typeof HOST_SELECT }>;
-type ApprovedHost = HostRow & { hostProfile: HostProfile };
+export type HostRow = Prisma.UserGetPayload<{ select: typeof HOST_SELECT }>;
+export type ApprovedHost = HostRow & { hostProfile: HostProfile };
 
 export interface TourGroup {
   durationHours: number;
@@ -64,7 +64,7 @@ export class HostsService {
     return overlapping > 0;
   }
 
-  private toPublic(host: ApprovedHost, now: Date) {
+  toPublic(host: ApprovedHost, now: Date) {
     const p = host.hostProfile;
     return {
       ...toPublicPerson(host, now),
@@ -130,11 +130,23 @@ export class HostsService {
   }
 
   /** Up to three other hosts who could take the same tour, for a guest whose request fell through. */
-  async similar(booking: { hostId: string; startAt: Date; durationHours: number; adults: number; children: number }) {
-    const profile = await this.prisma.hostProfile.findUnique({ where: { userId: booking.hostId } });
-    if (!profile || booking.startAt <= this.clock.now()) return [];
+  async similar(booking: {
+    hostId: string | null;
+    city: string | null;
+    startAt: Date;
+    durationHours: number;
+    adults: number;
+    children: number;
+  }) {
+    // An open request names its city; a booking made with one host is in that host's city.
+    const city =
+      booking.city ??
+      (booking.hostId
+        ? (await this.prisma.hostProfile.findUnique({ where: { userId: booking.hostId }, select: { city: true } }))?.city
+        : null);
+    if (!city || booking.startAt <= this.clock.now()) return [];
     const { items } = await this.search({
-      city: profile.city as HostSearchInput['city'],
+      city: city as HostSearchInput['city'],
       startAt: booking.startAt,
       durationHours: booking.durationHours,
       adults: booking.adults,

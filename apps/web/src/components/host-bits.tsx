@@ -4,8 +4,8 @@ import { BadgeCheck, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { calcPrice, CITY_SLUGS, DURATIONS, MAX_GROUP, seasonPctForDate, tashkentDate, type BookingStatus, type PriceBreakdown, type PublicHostDto } from "@mezbon/shared";
 import { useNow } from "@/lib/hooks";
-import { tashkentInstant } from "@/lib/api";
-import { AppLink, Badge, Chip, Field, Input, Ruler, Select, Stepper, type Tone } from "./app-ui";
+import { tashkentInstant } from "@/lib/fetcher";
+import { AppLink, Badge, Chip, Field, Input, Ruler, Select, Stars, Stepper, type Tone } from "./app-ui";
 
 /** Today's date in Tashkent, known only in the browser (empty during server rendering). */
 export function useToday(): string {
@@ -119,7 +119,25 @@ export function CityChips({ value, onChange, counts, className }: { value: strin
   );
 }
 
-export function ActiveNowBadge({ className }: { className?: string }) {
+export function HostFacts({ host }: { host: PublicHostDto }) {
+  const t = useTranslations();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {host.ratingCount > 0 ? (
+        <>
+          <Stars value={host.ratingAvg} className="text-ink" />
+          <span>{t("hosts.reviews", { count: host.ratingCount })}</span>
+        </>
+      ) : (
+        <Badge tone="info">{t("hosts.newHost")}</Badge>
+      )}
+      {host.activeNow && <ActiveNowBadge />}
+      {host.avgResponseMinutes !== null && <span>· {t("hosts.responds", { minutes: Math.max(1, host.avgResponseMinutes) })}</span>}
+    </div>
+  );
+}
+
+function ActiveNowBadge({ className }: { className?: string }) {
   const t = useTranslations("hosts");
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1.5 text-xs font-bold text-ink ${className ?? ""}`}>
