@@ -32,6 +32,13 @@ export class AuthService {
         role: input.role,
         firstName: input.firstName,
         gender: input.gender,
+        languages: {
+          create: [
+            { code: input.nativeLanguage, level: 'NATIVE' as const },
+            // How well they speak the second one is not asked at sign-up; the profile lets them correct it.
+            ...(input.otherLanguage ? [{ code: input.otherLanguage, level: 'CONVERSATIONAL' as const }] : []),
+          ],
+        },
       },
       select: { id: true },
     });

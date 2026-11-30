@@ -10,6 +10,7 @@ export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
 /** ISO 639-1 codes of the languages a user can list in their profile. */
 export const LANGUAGE_CODES = [
   'uz', 'ru', 'en', 'tr', 'de', 'fr', 'es', 'it', 'zh', 'ko', 'ja', 'ar', 'fa', 'tg', 'kk',
+  'pt', 'hi', 'pl', 'nl', 'uk',
 ] as const;
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 

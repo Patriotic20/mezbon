@@ -60,7 +60,12 @@
     "ar": "Arabic",
     "fa": "Persian",
     "tg": "Tajik",
-    "kk": "Kazakh"
+    "kk": "Kazakh",
+    "pt": "Portuguese",
+    "hi": "Hindi",
+    "pl": "Polish",
+    "nl": "Dutch",
+    "uk": "Ukrainian"
   },
   "levels": {
     "BASIC": "basic",
@@ -293,7 +298,9 @@
     "registerSubmit": "Sign up",
     "loginSwitch": "No account yet?",
     "registerSwitch": "Already have an account?",
-    "required": "Please log in to continue."
+    "required": "Please log in to continue.",
+    "nativeLanguage": "Native language",
+    "otherLanguage": "Another language (optional)"
   },
   "profile": {
     "title": "Profile",

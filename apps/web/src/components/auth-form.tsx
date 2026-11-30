@@ -2,9 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { GENDERS, type Gender, type MeDto } from "@mezbon/shared";
+import { GENDERS, LANGUAGE_CODES, type Gender, type MeDto } from "@mezbon/shared";
 import { api } from "@/lib/api";
 import { useErrorText, useHref, useSessionChanged } from "@/lib/hooks";
 import { Alert, AppLink, Button, Card, cx, Field, Input, Page, Select } from "./app-ui";
@@ -27,13 +27,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [gender, setGender] = useState<Gender | "">("");
+  // The site's languages are all in the list, so the one the page is read in is the likeliest answer.
+  const [nativeLanguage, setNativeLanguage] = useState<string>(useLocale());
+  const [otherLanguage, setOtherLanguage] = useState("");
   const [role, setRole] = useState<"GUEST" | "HOST">(params.get("role") === "HOST" ? "HOST" : "GUEST");
 
   const submit = useMutation({
     mutationFn: () =>
       mode === "login"
         ? api<MeDto>("/auth/login", { method: "POST", body: { email, password } })
-        : api<MeDto>("/auth/register", { method: "POST", body: { email, password, firstName, gender, role } }),
+        : api<MeDto>("/auth/register", { method: "POST", body: { email, password, firstName, gender, role, nativeLanguage, otherLanguage: otherLanguage || undefined } }),
     onSuccess: async (me) => {
       await sessionChanged();
       const fallback = mode === "register" && me.role === "HOST" ? "/become-host" : me.role === "HOST" ? "/host" : "/hosts";
@@ -86,6 +89,34 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                   ))}
                 </Select>
               </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={t("auth.nativeLanguage")}>
+                  <Select
+                    required
+                    value={nativeLanguage}
+                    onChange={(e) => {
+                      setNativeLanguage(e.target.value);
+                      if (e.target.value === otherLanguage) setOtherLanguage("");
+                    }}
+                  >
+                    {LANGUAGE_CODES.map((code) => (
+                      <option key={code} value={code}>
+                        {t(`languages.${code}`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label={t("auth.otherLanguage")}>
+                  <Select value={otherLanguage} onChange={(e) => setOtherLanguage(e.target.value)}>
+                    <option value="">—</option>
+                    {LANGUAGE_CODES.filter((code) => code !== nativeLanguage).map((code) => (
+                      <option key={code} value={code}>
+                        {t(`languages.${code}`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
             </>
           )}
           <Field label={t("auth.email")}>

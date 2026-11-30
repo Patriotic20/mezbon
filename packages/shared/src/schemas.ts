@@ -17,13 +17,18 @@ const optionalText = (max: number) =>
     .nullable()
     .optional();
 
-export const registerSchema = z.object({
-  email: z.email().max(254).toLowerCase(),
-  password: z.string().min(8).max(128),
-  role: z.enum(['GUEST', 'HOST']),
-  firstName: name,
-  gender: z.enum(GENDERS),
-});
+export const registerSchema = z
+  .object({
+    email: z.email().max(254).toLowerCase(),
+    password: z.string().min(8).max(128),
+    role: z.enum(['GUEST', 'HOST']),
+    firstName: name,
+    gender: z.enum(GENDERS),
+    /** Saved as the first two lines of "languages I speak"; the rest is added in the profile. */
+    nativeLanguage: z.enum(LANGUAGE_CODES),
+    otherLanguage: z.enum(LANGUAGE_CODES).optional(),
+  })
+  .refine((v) => v.otherLanguage !== v.nativeLanguage, { message: 'DUPLICATE_LANGUAGE', path: ['otherLanguage'] });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({

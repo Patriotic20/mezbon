@@ -37,7 +37,7 @@ describe('becoming a host', () => {
     const aziz = t.agent();
     await aziz
       .post('/auth/register')
-      .send({ email: 'Aziz@Test.Local', password: 'long-enough-pw', role: 'HOST', firstName: 'Aziz', gender: 'MALE' })
+      .send({ email: 'Aziz@Test.Local', password: 'long-enough-pw', role: 'HOST', firstName: 'Aziz', gender: 'MALE', nativeLanguage: 'uz' })
       .expect(201);
     await aziz
       .put('/me/host-profile')
@@ -46,7 +46,7 @@ describe('becoming a host', () => {
 
     const incomplete = await aziz.post('/me/host-profile/submit').expect(400);
     expect(incomplete.body.code).toBe('HOST_PROFILE_INCOMPLETE');
-    expect(incomplete.body.details.missing).toEqual(['lastName', 'phone', 'photo', 'birthYear', 'languages', 'payoutCard']);
+    expect(incomplete.body.details.missing).toEqual(['lastName', 'phone', 'photo', 'birthYear', 'payoutCard']);
 
     await aziz
       .patch('/me')
@@ -85,8 +85,16 @@ describe('becoming a host', () => {
   });
 
   it('rejects a duplicate e-mail and a wrong password', async () => {
-    const body = { email: 'a@test.local', password: 'long-enough-pw', role: 'GUEST', firstName: 'A', gender: 'FEMALE' };
-    await t.agent().post('/auth/register').send(body).expect(201);
+    const body = { email: 'a@test.local', password: 'long-enough-pw', role: 'GUEST', firstName: 'A', gender: 'FEMALE', nativeLanguage: 'en', otherLanguage: 'ru' };
+    const first = t.agent();
+    await first.post('/auth/register').send(body).expect(201);
+    expect((await first.get('/me').expect(200)).body.languages).toEqual([
+      { code: 'en', level: 'NATIVE' },
+      { code: 'ru', level: 'CONVERSATIONAL' },
+    ]);
+    await t.agent().post('/auth/register').send({ ...body, email: 'b@test.local', otherLanguage: 'en' }).expect(400);
+    const { nativeLanguage: _omitted, ...withoutNative } = body;
+    await t.agent().post('/auth/register').send({ ...withoutNative, email: 'c@test.local' }).expect(400);
     expect((await t.agent().post('/auth/register').send(body).expect(409)).body.code).toBe('EMAIL_TAKEN');
     await t.agent().post('/auth/login').send({ email: body.email, password: 'not-the-password' }).expect(401);
     await t.agent().get('/me').expect(401);
@@ -97,7 +105,7 @@ describe('becoming a host', () => {
     const signUp = await t
       .agent()
       .post('/auth/register')
-      .send({ email: 'emma@test.local', password: 'long-enough-pw', role: 'GUEST', firstName: 'Emma', gender: 'FEMALE' })
+      .send({ email: 'emma@test.local', password: 'long-enough-pw', role: 'GUEST', firstName: 'Emma', gender: 'FEMALE', nativeLanguage: 'en' })
       .expect(201);
     const cookies = signUp.headers['set-cookie'] as unknown as string[];
     const refresh = cookies.find((c) => c.startsWith('mz_refresh='))?.split(';')[0] ?? '';

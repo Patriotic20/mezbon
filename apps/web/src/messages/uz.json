@@ -60,7 +60,12 @@
     "ar": "Arab",
     "fa": "Fors",
     "tg": "Tojik",
-    "kk": "Qozoq"
+    "kk": "Qozoq",
+    "pt": "Portugal",
+    "hi": "Hind",
+    "pl": "Polyak",
+    "nl": "Niderland",
+    "uk": "Ukrain"
   },
   "levels": {
     "BASIC": "boshlangʻich",
@@ -293,7 +298,9 @@
     "registerSubmit": "Roʻyxatdan oʻtish",
     "loginSwitch": "Hali hisobingiz yoʻqmi?",
     "registerSwitch": "Hisobingiz bormi?",
-    "required": "Davom etish uchun tizimga kiring."
+    "required": "Davom etish uchun tizimga kiring.",
+    "nativeLanguage": "Ona tili",
+    "otherLanguage": "Qoʻshimcha til (ixtiyoriy)"
   },
   "profile": {
     "title": "Profil",
