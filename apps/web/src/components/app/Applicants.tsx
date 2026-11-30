@@ -9,7 +9,7 @@ import { Alert, Stars } from "./ui";
 import { api, ApiError, type Application, type TourRequest } from "@/lib/api";
 import { ageFromBirthYear, rankApplications } from "@/lib/booking-rules";
 import { languageName } from "@/lib/geo";
-import { formatUsd, formatUzs } from "@/lib/pricing";
+import { formatMoney, formatUzs } from "@/lib/pricing";
 import { errorText, useAppT } from "@/lib/i18n-app";
 
 type Ranked = Application & { matches: boolean; rank: number };
@@ -37,11 +37,11 @@ export default function Applicants({ r, onApproved }: { r: TourRequest; onApprov
   useEffect(() => {
     const first = window.setTimeout(load, 0);
     const iv = window.setInterval(load, 10_000);
-    window.addEventListener("lokafy-mock-change", load);
+    window.addEventListener("mezbon-data-change", load);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(iv);
-      window.removeEventListener("lokafy-mock-change", load);
+      window.removeEventListener("mezbon-data-change", load);
     };
   }, [load, r.applicationsCount]);
 
@@ -109,8 +109,8 @@ export default function Applicants({ r, onApproved }: { r: TourRequest; onApprov
                 </div>
                 <div className="text-right shrink-0 tabular-nums">
                   <p className="text-xs text-muted">{t.flow.price}</p>
-                  <p className="font-display font-bold text-2xl">{formatUsd(a.price.totalUsd)}</p>
-                  <p className="text-xs text-muted">≈ {formatUzs(a.price.totalUzs, locale)}</p>
+                  <p className="font-display font-bold text-2xl">{formatMoney(a.price.totalUsd, a.price, locale)}</p>
+                  {a.price.tariff === "foreign" && <p className="text-xs text-muted">≈ {formatUzs(a.price.totalUzs, locale)}</p>}
                 </div>
               </div>
 

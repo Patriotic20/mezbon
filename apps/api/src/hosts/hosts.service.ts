@@ -7,6 +7,9 @@ import {
   type HostProfileInput,
   type HostSearchInput,
   type PriceBreakdown,
+  tariffForNativeLanguage,
+  uzsPerUsdFor,
+  type Tariff,
 } from '@mezbon/shared';
 import { Clock } from '../common/clock.js';
 import { badRequest, conflict, notFound } from '../common/errors.js';
@@ -47,8 +50,18 @@ export class HostsService {
   ) {}
 
   /** What the given tour costs, with any host. Used for search results, quotes and bookings alike. */
-  priceFor(group: TourGroup): PriceBreakdown {
-    return calcPrice({ ...group, uzsPerUsd: this.config.uzsPerUsd });
+  priceFor(group: TourGroup, tariff: Tariff): PriceBreakdown {
+    return calcPrice({ ...group, uzsPerUsd: uzsPerUsdFor(tariff, this.config.uzsPerUsd) });
+  }
+
+  /**
+   * The tariff a guest is priced at: local for those whose native language is
+   * Uzbek, the visitor's tariff for everyone else and for anyone not signed in.
+   */
+  async tariffOf(userId: string | null | undefined): Promise<Tariff> {
+    if (!userId) return 'FOREIGN';
+    const native = await this.prisma.userLanguage.findFirst({ where: { userId, level: 'NATIVE' }, select: { code: true } });
+    return tariffForNativeLanguage(native?.code);
   }
 
   isActiveNow(profile: Pick<HostProfile, 'activeNowUntil'>, now: Date): boolean {
@@ -79,7 +92,7 @@ export class HostsService {
     };
   }
 
-  async search(input: HostSearchInput) {
+  async search(input: HostSearchInput, viewerId?: string | null) {
     const now = this.clock.now();
     const startAt = input.startAt ?? now;
     const endAt = new Date(startAt.getTime() + input.durationHours * HOUR_MS);
@@ -110,7 +123,7 @@ export class HostsService {
     const offset = (input.page - 1) * PAGE_SIZE;
     return {
       items: hosts.slice(offset, offset + PAGE_SIZE),
-      price: this.priceFor(input),
+      price: this.priceFor(input, await this.tariffOf(viewerId)),
       total: hosts.length,
       page: input.page,
       pageSize: PAGE_SIZE,

@@ -69,12 +69,12 @@ export class BookingsService {
   // ---------------------------------------------------------------- reading
 
   /** Price and response deadline for a tour, before anything is booked. */
-  async quote(input: QuoteInput) {
+  async quote(input: QuoteInput, viewerId?: string | null) {
     const host = await this.hosts.requireApproved(input.hostId);
     const now = this.clock.now();
     const { window, reason } = await this.bookability(host, input.startAt, input.durationHours, now);
     return {
-      price: this.hosts.priceFor(input),
+      price: this.hosts.priceFor(input, await this.hosts.tariffOf(viewerId)),
       respondBy: window?.respondBy ?? null,
       bookable: reason === null,
       reason,
@@ -122,7 +122,7 @@ export class BookingsService {
     if (pending.some((b) => b.hostId === input.hostId)) throw conflict('ALREADY_REQUESTED');
     if (pending.length >= MAX_ACTIVE_REQUESTS_PER_DATE) throw conflict('TOO_MANY_REQUESTS');
 
-    const price = this.hosts.priceFor(input);
+    const price = this.hosts.priceFor(input, await this.hosts.tariffOf(guestId));
     const created = await this.prisma.booking.create({
       data: {
         guestId,

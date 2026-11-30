@@ -25,8 +25,8 @@ export class BookingsController {
   @Public()
   @Post('pricing/quote')
   @HttpCode(200)
-  quote(@Body({ schema: quoteSchema }) body: QuoteInput) {
-    return this.bookings.quote(body);
+  quote(@CurrentUser() user: AuthUser | null, @Body({ schema: quoteSchema }) body: QuoteInput) {
+    return this.bookings.quote(body, user?.id);
   }
 
   @Post('bookings')

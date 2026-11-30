@@ -319,7 +319,7 @@ export interface PhotoReviewItem {
   quoteTitle: string;
   body: string;
   author: string;
-  lokafyerName: string;
+  mezbonName: string;
   rating: number;
   image: string;
 }
@@ -333,7 +333,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Sardor bizga oddiy sayyohlar koʻrmaydigan Samarqandni koʻrsatdi.\"",
     body: "Shohizinda va Registon maydonidan tashqari mahalla ichidagi tandir nonvoyxonasiga kirdik. Hech qanday yodlangan maʼruza yoʻq, xuddi yaqin doʻstimiz bilan sayr qilgandek boʻldik.",
     author: "Claire & Thomas",
-    lokafyerName: "Sardor Rahimov",
+    mezbonName: "Sardor Rahimov",
     rating: 5,
     image: "/images/loca/sam-shohizinda.webp",
   },
@@ -345,7 +345,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Toshkent metrosi va Seoul Mun sayri juda samimiy oʻtdi!\"",
     body: "Ochiq soʻrov yuborganimdan 5 daqiqa oʻtib Aziza javob berdi. Metro bekatlari tarixini soʻzlab berdi va kechqurun mazali milliy taomlar joyini topib berdi.",
     author: "Marcus Lindqvist",
-    lokafyerName: "Aziza Karimova",
+    mezbonName: "Aziza Karimova",
     rating: 5,
     image: "/images/loca/tash-metro.webp",
   },
@@ -357,7 +357,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Ark qalʼasi va Eski Buxoro koʻchalarida unutilmas kun.\"",
     body: "Madina bizni Shuxov minorasi va hunarmandlar oilasiga olib bordi. Mahalliy choyxonada quyosh botishini kuzatish sayohatimizning eng zoʻr qismi boʻldi.",
     author: "Hannah Weber",
-    lokafyerName: "Madina Usmonova",
+    mezbonName: "Madina Usmonova",
     rating: 5,
     image: "/images/loca/bukh-ark.webp",
   },
@@ -369,7 +369,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Moʻynoq va Savitskiy muzeyini mahalliy inson bilan his qilish boshqacha.\"",
     body: "Berdaq Qoraqalpogʻiston tarixi va Orol dengizi haqida shunday jonli hikoya qilib berdiki, har bir joyning qadri yanada chuqurroq bilindi.",
     author: "David & Elena",
-    lokafyerName: "Berdaq Qurbanov",
+    mezbonName: "Berdaq Qurbanov",
     rating: 5,
     image: "/images/loca/muynak-ships.webp",
   },
@@ -381,7 +381,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Boqiy shahar majmuasida kechki sayr va samimiy choyxona suhbati.\"",
     body: "Shahar shovqinidan charchab, Sardor bilan Boqiy shaharni aylandik. Kechki chiroqlar ostida Samarqand ruhi yanada chiroyli ochildi.",
     author: "Kenji Sato",
-    lokafyerName: "Sardor Rahimov",
+    mezbonName: "Sardor Rahimov",
     rating: 5,
     image: "/images/loca/sam-boqiy.webp",
   },
@@ -393,7 +393,7 @@ export const PHOTO_REVIEWS: PhotoReviewItem[] = [
       "\"Oʻzbekiston mehmonxonasi atrofi va Amir Temur xiyoboni tarixi.\"",
     body: "Aziza bilan poytaxtning modernizm binolarini koʻrib, mahalliy bozorlarda mazali taomlardan tatib koʻrdik. Tavsiya qilaman!",
     author: "Sophie Martin",
-    lokafyerName: "Aziza Karimova",
+    mezbonName: "Aziza Karimova",
     rating: 5,
     image: "/images/loca/tash-hotel-uz.webp",
   },

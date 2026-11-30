@@ -31,8 +31,8 @@ export default function TripsPage() {
     }
     const load = () => api.listMyRequests().then(setList).catch(() => setList([]));
     load();
-    window.addEventListener("lokafy-mock-change", load);
-    return () => window.removeEventListener("lokafy-mock-change", load);
+    window.addEventListener("mezbon-data-change", load);
+    return () => window.removeEventListener("mezbon-data-change", load);
   }, [me, ready, router]);
 
   const active = list?.filter((r) => ACTIVE.includes(r.status)) ?? [];

@@ -84,7 +84,7 @@ export class OpenRequestsService {
     });
     if (recipients.length === 0) throw conflict(window.activeNowOnly ? 'NO_ACTIVE_HOSTS_IN_CITY' : 'NO_HOSTS_IN_CITY');
 
-    const price = this.hosts.priceFor(input);
+    const price = this.hosts.priceFor(input, await this.hosts.tariffOf(guestId));
     const created = await this.prisma.booking.create({
       data: {
         guestId,

@@ -7,7 +7,8 @@ import RollButton from "@/components/RollButton";
 import { Alert, ChipButton, Field, Stepper, inputCls, selectCls, useNow } from "./ui";
 import { api, ApiError, type Gender, type PaymentRegion } from "@/lib/api";
 import { useSession } from "@/context/SessionContext";
-import { DURATIONS, MAX_GROUP, formatUsd, formatUzs, quote, validateParty } from "@/lib/pricing";
+import { DURATIONS, MAX_GROUP, formatMoney, formatUzs, quote, validateParty } from "@/lib/pricing";
+import { useTariff } from "@/lib/tariff";
 import { responseWindow, tourStart } from "@/lib/booking-rules";
 import { CITIES, LANGUAGES, cityName } from "@/lib/geo";
 import { errorText, useAppT } from "@/lib/i18n-app";
@@ -40,14 +41,16 @@ export default function RequestForm({ initialCity = "" }: { initialCity?: string
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
   const [meetingPoint, setMeetingPoint] = useState("");
-  const [region, setRegion] = useState<PaymentRegion>(locale === "uz" ? "local" : "foreign");
+  // A local guest is priced in so'm and pays with a local card; the price follows the guest, the card they may change.
+  const tariff = useTariff();
+  const [region, setRegion] = useState<PaymentRegion>(tariff);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const party = { adults, children, infants };
   const price = useMemo(
-    () => quote({ durationHours: duration, party: { adults, children, infants } }),
-    [duration, adults, children, infants]
+    () => quote({ durationHours: duration, party: { adults, children, infants }, tariff }),
+    [duration, adults, children, infants, tariff]
   );
 
   const now = useNow(30_000);
@@ -207,15 +210,15 @@ export default function RequestForm({ initialCity = "" }: { initialCity?: string
       <aside className="lg:sticky lg:top-28 card rounded-[28px] p-6 flex flex-col gap-4">
         <div>
           <p className="text-sm font-semibold text-muted">{t.flow.estimate}</p>
-          <p className="mt-1 font-display font-bold text-4xl tabular-nums tracking-[-0.02em]">{formatUsd(price.totalUsd)}</p>
-          <p className="text-sm text-muted tabular-nums">≈ {formatUzs(price.totalUzs, locale)}</p>
+          <p className="mt-1 font-display font-bold text-4xl tabular-nums tracking-[-0.02em]">{formatMoney(price.totalUsd, price, locale)}</p>
+          {tariff === "foreign" && <p className="text-sm text-muted tabular-nums">≈ {formatUzs(price.totalUzs, locale)}</p>}
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
             <dt className="text-muted">{t.booking.adultsLine(adults)} · {t.common.hours(duration)}</dt>
-            <dd>{formatUsd(price.adultsUsd)}</dd>
+            <dd>{formatMoney(price.adultsUsd, price, locale)}</dd>
             {children > 0 && (
               <>
                 <dt className="text-muted">{t.booking.childrenLine(children)}</dt>
-                <dd>{formatUsd(price.childrenUsd)}</dd>
+                <dd>{formatMoney(price.childrenUsd, price, locale)}</dd>
               </>
             )}
           </dl>

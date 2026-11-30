@@ -16,7 +16,7 @@ import { api, ApiError, type Host, type TourRequest } from "@/lib/api";
 import { useSession } from "@/context/SessionContext";
 import { cancellationOutcome, guestCancellationCase, tourEnd } from "@/lib/booking-rules";
 import { cityName, languageName } from "@/lib/geo";
-import { formatUsd, formatUzs } from "@/lib/pricing";
+import { formatMoney, formatUzs } from "@/lib/pricing";
 import { errorText, useAppT } from "@/lib/i18n-app";
 
 function stepIndex(r: TourRequest, now: number): number {
@@ -56,10 +56,10 @@ function TripDetailPageInner() {
     }
     load();
     const iv = window.setInterval(load, 10_000);
-    window.addEventListener("lokafy-mock-change", load);
+    window.addEventListener("mezbon-data-change", load);
     return () => {
       window.clearInterval(iv);
-      window.removeEventListener("lokafy-mock-change", load);
+      window.removeEventListener("mezbon-data-change", load);
     };
   }, [ready, me, id, load, router]);
 
@@ -211,7 +211,7 @@ function TripDetailPageInner() {
           {r.status === "confirmed" && !ended && (
             <Panel>
               <p className="text-sm text-muted">
-                {cancelCase === "guest_early" ? t.request.cancelPolicyEarly : t.request.cancelPolicyLate(formatUsd(lateRefund ?? 0))}
+                {cancelCase === "guest_early" ? t.request.cancelPolicyEarly : t.request.cancelPolicyLate(formatMoney(lateRefund ?? 0, r.price, locale))}
               </p>
               <div className="mt-4">
                 {confirmCancel ? (
@@ -270,7 +270,7 @@ function TripDetailPageInner() {
           )}
 
           {r.status === "disputed" && <Alert>{t.request.complainSent}</Alert>}
-          {r.refundUsd !== undefined && r.refundUsd > 0 && <Alert>{t.request.refunded(formatUsd(r.refundUsd))}</Alert>}
+          {r.refundUsd !== undefined && r.refundUsd > 0 && <Alert>{t.request.refunded(formatMoney(r.refundUsd, r.price, locale))}</Alert>}
 
           {r.hostId && <Chat requestId={r.id} me="guest" open={["confirmed", "completed", "disputed"].includes(r.status)} />}
         </div>
@@ -292,8 +292,8 @@ function TripDetailPageInner() {
               <dd>{t.tourType.walk_only}</dd>
               <dt className="pt-3 border-t border-line font-semibold">{t.booking.total}</dt>
               <dd className="pt-3 border-t border-line font-bold tabular-nums">
-                {formatUsd(r.price.totalUsd)}
-                <span className="block text-xs font-normal text-muted">≈ {formatUzs(r.price.totalUzs, locale)}</span>
+                {formatMoney(r.price.totalUsd, r.price, locale)}
+                {r.price.tariff === "foreign" && <span className="block text-xs font-normal text-muted">≈ {formatUzs(r.price.totalUzs, locale)}</span>}
               </dd>
             </dl>
             <p className="mt-4 text-xs text-muted">{t.tourTypeNote.walk_only}</p>

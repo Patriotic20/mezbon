@@ -27,7 +27,7 @@ export interface Me {
  * mock.ts (in-browser, for building and demos) and http.ts (the real backend,
  * see docs/API_CONTRACT.md). Pages only ever talk to this interface.
  */
-export interface LokafyApi {
+export interface ApiClient {
   mode: "mock" | "http";
 
   // auth

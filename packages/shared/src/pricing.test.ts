@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcPrice, PricingError } from './pricing.js';
+import { calcPrice, LOCAL_UZS_PER_USD, PricingError, tariffForNativeLanguage, tariffOfRate, uzsPerUsdFor } from './pricing.js';
 
 /** The tariff table from the project description, in dollars. */
 const TABLE: Record<number, number[]> = {
@@ -63,5 +63,48 @@ describe('calcPrice', () => {
     expect(() => calcPrice({ durationHours: 7, adults: 1 })).toThrow('INVALID_DURATION');
     expect(() => calcPrice({ durationHours: 2, adults: 0, children: 1 })).toThrow('NO_ADULTS');
     expect(() => calcPrice({ durationHours: 2, adults: 1.5 })).toThrow('INVALID_COUNT');
+  });
+});
+
+/** The local tariff, in thousands of so'm, as the team wrote it down. */
+const LOCAL_TABLE: Record<number, number[]> = {
+  2: [150, 225, 285, 330, 360, 390],
+  3: [210, 315, 399, 462, 504, 546],
+  4: [260, 390, 494, 572, 624, 676],
+  5: [300, 450, 570, 660, 720, 780],
+  6: [340, 510, 646, 748, 816, 884],
+};
+
+describe('the local tariff', () => {
+  for (const [hours, row] of Object.entries(LOCAL_TABLE)) {
+    row.forEach((thousands, i) => {
+      it(`${hours} h, ${i + 1} adult(s) = ${thousands} 000 so'm`, () => {
+        const price = calcPrice({ durationHours: Number(hours), adults: i + 1, uzsPerUsd: uzsPerUsdFor('LOCAL') });
+        expect(price.totalUzs).toBe(thousands * 1000);
+      });
+    });
+  }
+
+  it('is for guests whose native language is Uzbek', () => {
+    expect(tariffForNativeLanguage('uz')).toBe('LOCAL');
+    expect(tariffForNativeLanguage('ru')).toBe('FOREIGN');
+    expect(tariffForNativeLanguage('en')).toBe('FOREIGN');
+    expect(tariffForNativeLanguage(null)).toBe('FOREIGN');
+  });
+
+  it('leaves a visitor at the exchange rate', () => {
+    expect(uzsPerUsdFor('FOREIGN', 12_700)).toBe(12_700);
+    expect(calcPrice({ durationHours: 2, adults: 1, uzsPerUsd: uzsPerUsdFor('FOREIGN') }).totalUzs).toBe(360_000);
+  });
+
+  it('can be read back from the rate a booking keeps', () => {
+    expect(tariffOfRate(LOCAL_UZS_PER_USD)).toBe('LOCAL');
+    expect(tariffOfRate(12_000)).toBe('FOREIGN');
+  });
+
+  it('keeps the host share a round number of so\'m', () => {
+    const price = calcPrice({ durationHours: 3, adults: 2, children: 1, uzsPerUsd: LOCAL_UZS_PER_USD });
+    expect(price.totalUzs).toBe(420_000);
+    expect((price.hostShareCents * LOCAL_UZS_PER_USD) / 100).toBe(294_000);
   });
 });

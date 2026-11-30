@@ -6,12 +6,14 @@ import Link from "@/components/locale-link";
 import { BadgeCheck, Star } from "lucide-react";
 import type { Host } from "@/lib/api/types";
 import { ageFromBirthYear } from "@/lib/booking-rules";
-import { formatUsd, fromPriceUsd } from "@/lib/pricing";
+import { formatMoney, fromPrice } from "@/lib/pricing";
+import { useTariff } from "@/lib/tariff";
 import { cityName, languageName } from "@/lib/geo";
 import { useAppT } from "@/lib/i18n-app";
 
 export default function HostCard({ host }: { host: Host }) {
   const { t, locale } = useAppT();
+  const from = fromPrice(useTariff());
   return (
     <li className="group flex flex-col">
       <Link href={`/hosts/${host.id}`} className="relative block aspect-[4/5] overflow-hidden rounded-[24px] text-white">
@@ -23,7 +25,7 @@ export default function HostCard({ host }: { host: Host }) {
           className="object-cover object-[center_22%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
         <span className="glass absolute top-3 right-3 rounded-full px-3.5 py-1.5 text-sm font-semibold tabular-nums">
-          {t.common.priceFrom(formatUsd(fromPriceUsd()))}
+          {t.common.priceFrom(formatMoney(from.tourUsd, from, locale))}
         </span>
         {host.isActiveNow && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-sun text-ink px-3 py-1.5 text-xs font-bold">

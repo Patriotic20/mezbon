@@ -4,13 +4,13 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "@/components/locale-link";
 import { usePathname, useRouter } from "@/lib/nav";
 import { Bell, Check, ChevronDown, Menu, X } from "lucide-react";
-import LokafyLogo from "./LokafyLogo";
+import MeezbonLogo from "./MeezbonLogo";
 import { useSession } from "@/context/SessionContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { LOCALE_OPTIONS } from "@/lib/i18n";
 import { useAppT } from "@/lib/i18n-app";
 
-interface LokafyNavbarProps {
+interface SiteNavbarProps {
   /** Kept for compatibility with older pages; the bar is always the same now. */
   transparentOnTop?: boolean;
 }
@@ -30,7 +30,7 @@ function timeAgo(iso: string, locale: string): string {
   return rtf.format(-Math.round(diff / 1440), "day");
 }
 
-export default function LokafyNavbar({}: LokafyNavbarProps) {
+export default function SiteNavbar({}: SiteNavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { me, notifications, unread, markRead, logout } = useSession();
@@ -88,7 +88,7 @@ export default function LokafyNavbar({}: LokafyNavbarProps) {
       <nav className="fixed top-3 md:top-4 inset-x-3 md:inset-x-6 z-50" aria-label="Main">
         <div className="nav-bar max-w-[1320px] mx-auto h-16 rounded-full text-white pl-5 pr-2 md:pl-6 flex items-center justify-between gap-6">
           <Link href="/" className="shrink-0" aria-label="Meezbon.uz">
-            <LokafyLogo className="h-9" inverted />
+            <MeezbonLogo className="h-9" inverted />
           </Link>
 
           <div className="hidden lg:flex items-center gap-7 flex-1 justify-end min-w-0">

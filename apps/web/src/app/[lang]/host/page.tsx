@@ -19,7 +19,7 @@ import {
 import { useSession } from "@/context/SessionContext";
 import { tourStart } from "@/lib/booking-rules";
 import { CITIES, cityName, languageName } from "@/lib/geo";
-import { formatUsd } from "@/lib/pricing";
+import { formatHostMoney, formatUzs } from "@/lib/pricing";
 import { errorText, useAppT } from "@/lib/i18n-app";
 
 export default function HostCabinetPage() {
@@ -60,11 +60,11 @@ export default function HostCabinetPage() {
     }
     const first = window.setTimeout(load, 0);
     const iv = window.setInterval(load, 10_000);
-    window.addEventListener("lokafy-mock-change", load);
+    window.addEventListener("mezbon-data-change", load);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(iv);
-      window.removeEventListener("lokafy-mock-change", load);
+      window.removeEventListener("mezbon-data-change", load);
     };
   }, [ready, me, router, load]);
 
@@ -105,7 +105,7 @@ export default function HostCabinetPage() {
       <dt className="text-muted">{t.request.meetingPoint}</dt>
       <dd className="break-words">{r.meetingPoint}</dd>
       <dt className="text-muted">{t.dash.youGet}</dt>
-      <dd className="font-bold tabular-nums">{formatUsd(hostUsd)}</dd>
+      <dd className="font-bold tabular-nums">{formatHostMoney(hostUsd, r.price, locale)}</dd>
     </dl>
   );
 
@@ -148,12 +148,12 @@ export default function HostCabinetPage() {
         <section className="mt-6 grid grid-cols-2 gap-4" aria-label={t.dash.earnings}>
           {/* Tips and the internal balance (commission for guests from Russia) are not in the API yet. */}
           {[
-            { label: t.dash.inEscrow, value: earnings.inEscrowUsd, note: t.dash.inEscrowNote },
-            { label: t.dash.released, value: earnings.releasedUsd, note: host.payoutCardMasked ?? t.dash.noCard },
+            { label: t.dash.inEscrow, value: earnings.inEscrowUzs, note: t.dash.inEscrowNote },
+            { label: t.dash.released, value: earnings.releasedUzs, note: host.payoutCardMasked ?? t.dash.noCard },
           ].map((k) => (
             <div key={k.label} className="card rounded-[22px] p-5">
               <p className="text-sm text-muted">{k.label}</p>
-              <p className={`mt-1 font-display font-bold text-3xl tabular-nums ${k.value < 0 ? "text-brand" : ""}`}>{formatUsd(k.value)}</p>
+              <p className={`mt-1 font-display font-bold text-3xl tabular-nums ${k.value < 0 ? "text-brand" : ""}`}>{formatUzs(k.value, locale)}</p>
               <p className="mt-1 text-xs text-muted">{k.note}</p>
             </div>
           ))}
@@ -270,7 +270,7 @@ export default function HostCabinetPage() {
                 <span className="font-semibold">{r.guestName}</span>
                 <span className="text-sm text-muted">{formatTourDate(r.date, r.startTime, locale)}</span>
                 <StatusPill status={r.status} />
-                <span className="tabular-nums font-semibold">{formatUsd(r.price.hostUsd)}</span>
+                <span className="tabular-nums font-semibold">{formatHostMoney(r.price.hostUsd, r.price, locale)}</span>
               </li>
             ))}
           </ul>

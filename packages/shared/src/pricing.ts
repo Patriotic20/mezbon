@@ -22,6 +22,32 @@ export const MAX_PEOPLE = 10;
 export const PLATFORM_FEE_PCT = 30;
 export const DEFAULT_UZS_PER_USD = 12_000;
 
+/**
+ * Two tariffs share one table. A visitor pays the table price in dollars,
+ * charged in so'm at the exchange rate. A local guest pays the same table at
+ * 5 000 so'm for every table dollar: 150 000 so'm for the walk a visitor pays
+ * 30$ for. A booking keeps the rate it was priced at, so every amount on it
+ * (the host's share, a refund) turns into so'm with that same rate.
+ */
+export const LOCAL_UZS_PER_USD = 5_000;
+export type Tariff = 'LOCAL' | 'FOREIGN';
+/** A guest whose native language is Uzbek is priced as a local. */
+export const LOCAL_NATIVE_LANGUAGE = 'uz';
+
+export function tariffForNativeLanguage(code: string | null | undefined): Tariff {
+  return code === LOCAL_NATIVE_LANGUAGE ? 'LOCAL' : 'FOREIGN';
+}
+
+/** So'm per table dollar under a tariff; `exchangeRate` is what a visitor's dollar costs today. */
+export function uzsPerUsdFor(tariff: Tariff, exchangeRate: number = DEFAULT_UZS_PER_USD): number {
+  return tariff === 'LOCAL' ? LOCAL_UZS_PER_USD : exchangeRate;
+}
+
+/** The tariff a booking was priced at, read back from the rate it keeps. */
+export function tariffOfRate(uzsPerUsd: number): Tariff {
+  return uzsPerUsd === LOCAL_UZS_PER_USD ? 'LOCAL' : 'FOREIGN';
+}
+
 export type PricingErrorCode = 'INVALID_DURATION' | 'NO_ADULTS' | 'GROUP_TOO_LARGE' | 'TOO_MANY_PEOPLE' | 'INVALID_COUNT';
 
 export class PricingError extends Error {

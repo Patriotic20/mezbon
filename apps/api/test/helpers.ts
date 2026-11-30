@@ -41,7 +41,7 @@ export interface TestApp {
   bookings: BookingsService;
   agent(): Agent;
   /** Creates a user straight in the database and returns a signed-in agent for them. */
-  user(role: 'GUEST' | 'ADMIN', name?: string): Promise<{ id: string; agent: Agent }>;
+  user(role: 'GUEST' | 'ADMIN', name?: string, native?: string): Promise<{ id: string; agent: Agent }>;
   /** Creates an approved host with a payout card, ready to be booked. */
   host(name: string, profile?: Record<string, unknown>): Promise<{ id: string; agent: Agent }>;
   reset(): Promise<void>;
@@ -71,7 +71,8 @@ export async function createTestApp(): Promise<TestApp> {
     return a;
   }
 
-  async function createUser(role: 'GUEST' | 'HOST' | 'ADMIN', name: string) {
+  /** A guest is a visitor unless a test says otherwise: an Uzbek native language means the local tariff. */
+  async function createUser(role: 'GUEST' | 'HOST' | 'ADMIN', name: string, native = role === 'GUEST' ? 'en' : 'uz') {
     const email = `${name.toLowerCase()}-${++counter}@test.local`;
     const user = await prisma.user.create({
       data: {
@@ -84,7 +85,7 @@ export async function createTestApp(): Promise<TestApp> {
         birthYear: 1998,
         phone: `+99890${String(1_000_000 + counter)}`,
         phoneVerifiedAt: NOON,
-        languages: { create: [{ code: 'uz', level: 'NATIVE' }, { code: 'en', level: 'FLUENT' }] },
+        languages: { create: [{ code: native, level: 'NATIVE' }, { code: native === 'en' ? 'ru' : 'en', level: 'FLUENT' }] },
       },
     });
     return { id: user.id, email };
@@ -98,8 +99,8 @@ export async function createTestApp(): Promise<TestApp> {
     sms: app.get(SmsProvider) as LogSmsProvider,
     bookings: app.get(BookingsService),
     agent,
-    async user(role, name = role === 'ADMIN' ? 'Admin' : 'Guest') {
-      const { id, email } = await createUser(role, name);
+    async user(role, name = role === 'ADMIN' ? 'Admin' : 'Guest', native) {
+      const { id, email } = await createUser(role, name, native);
       return { id, agent: await signIn(email) };
     },
     async host(name, profile = {}) {

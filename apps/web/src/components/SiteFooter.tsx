@@ -2,14 +2,14 @@
 
 import React from "react";
 import Link from "@/components/locale-link";
-import LokafyLogo from "./LokafyLogo";
-import { CITY_CATALOG } from "@/types/lokafy";
+import MeezbonLogo from "./MeezbonLogo";
+import { CITY_CATALOG } from "@/types/catalog";
 import { useLanguage } from "@/context/LanguageContext";
 import { LOCALE_OPTIONS, localizeCityName } from "@/lib/i18n";
 
 const footLink = "text-lime/80 hover:text-lime transition-colors";
 
-export default function LokafyFooter() {
+export default function SiteFooter() {
   const { locale, setLocale, t } = useLanguage();
 
   return (
@@ -17,7 +17,7 @@ export default function LokafyFooter() {
       <div className="max-w-[1280px] mx-auto px-6 md:px-10 pt-16 pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-12">
           <div>
-            <LokafyLogo className="h-9" inverted />
+            <MeezbonLogo className="h-9" inverted />
             <p className="mt-5 text-white/80 max-w-sm leading-relaxed">
               {t.footer.tagline}
             </p>
@@ -45,7 +45,7 @@ export default function LokafyFooter() {
             <ul className="mt-4 space-y-2.5 text-[15px]">
               <li>
                 <Link href="/auth/register?role=HOST" className={footLink}>
-                  {t.footer.becomeLokafyer}
+                  {t.footer.becomeMezbon}
                 </Link>
               </li>
               <li>

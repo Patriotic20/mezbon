@@ -1,4 +1,4 @@
-import { PhotoReviewItem } from "@/types/lokafy";
+import { PhotoReviewItem } from "@/types/catalog";
 
 export type Locale = "uz" | "en" | "ru";
 
@@ -19,11 +19,11 @@ export const TRANSLATIONS = {
       pricing: "Narxlar",
       cities: "Shaharlar",
       reviews: "Sharhlar",
-      lokafyers: "Mezbonlar",
+      mezbons: "Mezbonlar",
       signIn: "Kirish",
       signUp: "Roʻyxatdan oʻtish",
       asTraveler: "Sayyoh sifatida",
-      becomeLokafyer: "Mezbon boʻlish",
+      becomeMezbon: "Mezbon boʻlish",
       dashboardPrefix: "Kabinet",
       myToursPrefix: "Sayrlarim",
       notifications: "Bildirishnomalar",
@@ -34,7 +34,7 @@ export const TRANSLATIONS = {
       mobilePricing: "Narxlar",
       mobileCities: "Shaharlar",
       mobileReviews: "Sharhlar",
-      mobileLokafyers: "Mezbonlar",
+      mobileMezbons: "Mezbonlar",
       mobileSignIn: "Kirish",
       mobileRegisterGuest: "Roʻyxatdan oʻtish (Sayyoh)",
       mobileBecomeHost: "Mezbon boʻlish",
@@ -46,7 +46,7 @@ export const TRANSLATIONS = {
         "Oʻzbekiston shaharlarini xuddi shu yerda yashovchi yaqin doʻstingiz bilan aylangandek kashf eting. Yodlangan matnlarsiz, samimiy va sizning qiziqishlaringiz asosida.",
       citiesHeading: "Shaharlar",
       companyHeading: "Kompaniya va Hamkorlik",
-      becomeLokafyer: "Mezbon boʻlish",
+      becomeMezbon: "Mezbon boʻlish",
       pricing: "Narxlar",
       reviews: "Sharhlar",
       howItWorks: "Qanday ishlaydi",
@@ -154,7 +154,7 @@ export const TRANSLATIONS = {
       nextAria: "Keyingi sharhlar",
       allReviewsLink: "Barcha sayyohlar sharhlarini oʻqish",
     },
-    lokafyersSection: {
+    mezbonsSection: {
       heading: "Mezbonlar bilan tanishing",
       subtitlePrefix: "Oʻzingizga maʼqul mahalliy doʻstni shaxsan tanlang yoki",
       subtitleLink: "barcha mos mezbonlarga ochiq soʻrov yuboring",
@@ -178,7 +178,7 @@ export const TRANSLATIONS = {
       heading: "Biz sayrlar oʻtkazdik...",
       travelersConnected: "Sayyohlar ulandi",
       citiesAndRegions: "Shaharlar va hududlar",
-      lokafyers: "Mezbonlar",
+      mezbons: "Mezbonlar",
       avgRating: "Oʻrtacha baho",
     },
     press: {
@@ -282,8 +282,8 @@ export const TRANSLATIONS = {
       ],
       highlightsSuffix: "dagi mashhur maskanlar",
       bookPlaceBtn: "Shu joyga sayr buyurtma qilish",
-      lokafyersSuffix: "dagi mezbonlar",
-      lokafyersSub:
+      mezbonsSuffix: "dagi mezbonlar",
+      mezbonsSub:
         "Mahalliy hamrohni shaxsan tanlang yoki barcha mos hostlarga ochiq soʻrov yuboring",
       broadcastBtn: "Ochiq soʻrov yuborish (Broadcast)",
       emptyCityHosts:
@@ -296,7 +296,7 @@ export const TRANSLATIONS = {
         "Oʻzbekiston shaharlarini mahalliy mezbonlar bilan aylangan sayyohlarning haqiqiy taassurotlari va suratlari",
       allTab: "Barchasi",
       ctaBtn: "Oʻz sayringizni buyurtma qiling",
-      lokafyerPrefix: "Mezbon:",
+      mezbonPrefix: "Mezbon:",
     },
     login: {
       title: "Hisobingizga kiring",
@@ -308,7 +308,6 @@ export const TRANSLATIONS = {
       emailPlaceholder: "Emailingizni kiriting...",
       passwordLabel: "Parol",
       passwordPlaceholder: "Parolni kiriting...",
-      forgotTitle: "Demo parollar: lokafy123",
       forgotLink: "Parolni unutdingizmi?",
       submitBtn: "Kirish",
       submittingBtn: "Kirilmoqda...",
@@ -507,11 +506,11 @@ export const TRANSLATIONS = {
       pricing: "Pricing",
       cities: "Cities",
       reviews: "Reviews",
-      lokafyers: "Hosts",
+      mezbons: "Hosts",
       signIn: "Sign in",
       signUp: "Sign up",
       asTraveler: "As a traveler",
-      becomeLokafyer: "Become a host",
+      becomeMezbon: "Become a host",
       dashboardPrefix: "Dashboard",
       myToursPrefix: "My Tours",
       notifications: "Notifications",
@@ -522,7 +521,7 @@ export const TRANSLATIONS = {
       mobilePricing: "Pricing",
       mobileCities: "Cities",
       mobileReviews: "Reviews",
-      mobileLokafyers: "Hosts",
+      mobileMezbons: "Hosts",
       mobileSignIn: "Sign in",
       mobileRegisterGuest: "Sign up (Traveler)",
       mobileBecomeHost: "Become a host",
@@ -534,7 +533,7 @@ export const TRANSLATIONS = {
         "Discover cities across Uzbekistan like visiting a close local friend. No memorized scripts, just warm hospitality tailored to your interests.",
       citiesHeading: "Cities",
       companyHeading: "Company & Join Us",
-      becomeLokafyer: "Become a host",
+      becomeMezbon: "Become a host",
       pricing: "Pricing",
       reviews: "Reviews",
       howItWorks: "How it works",
@@ -641,7 +640,7 @@ export const TRANSLATIONS = {
       nextAria: "Next reviews",
       allReviewsLink: "Read all traveler reviews",
     },
-    lokafyersSection: {
+    mezbonsSection: {
       heading: "Meet our hosts",
       subtitlePrefix: "Handpick your favorite local friend directly or",
       subtitleLink: "send an open broadcast to all matching hosts",
@@ -665,7 +664,7 @@ export const TRANSLATIONS = {
       heading: "We've done tours in...",
       travelersConnected: "Travelers connected",
       citiesAndRegions: "Cities & regions",
-      lokafyers: "Hosts",
+      mezbons: "Hosts",
       avgRating: "Average rating",
     },
     press: {
@@ -769,8 +768,8 @@ export const TRANSLATIONS = {
       ],
       highlightsSuffix: "highlights",
       bookPlaceBtn: "Book a walk here",
-      lokafyersSuffix: "Hosts",
-      lokafyersSub:
+      mezbonsSuffix: "Hosts",
+      mezbonsSub:
         "Select a local companion directly or send an open Broadcast to all matching hosts",
       broadcastBtn: "Open request (Broadcast)",
       emptyCityHosts:
@@ -783,7 +782,7 @@ export const TRANSLATIONS = {
         "Real stories and moments from guests exploring Uzbekistan alongside local hosts",
       allTab: "All",
       ctaBtn: "Book your own walk",
-      lokafyerPrefix: "Host:",
+      mezbonPrefix: "Host:",
     },
     login: {
       title: "Sign in to your account",
@@ -795,7 +794,6 @@ export const TRANSLATIONS = {
       emailPlaceholder: "Enter your email...",
       passwordLabel: "Password",
       passwordPlaceholder: "Enter password...",
-      forgotTitle: "Demo password: lokafy123",
       forgotLink: "Forgot password?",
       submitBtn: "Sign in",
       submittingBtn: "Signing in...",
@@ -994,11 +992,11 @@ export const TRANSLATIONS = {
       pricing: "Цены",
       cities: "Города",
       reviews: "Отзывы",
-      lokafyers: "Хозяева",
+      mezbons: "Хозяева",
       signIn: "Войти",
       signUp: "Регистрация",
       asTraveler: "Как турист",
-      becomeLokafyer: "Стать хозяином",
+      becomeMezbon: "Стать хозяином",
       dashboardPrefix: "Кабинет",
       myToursPrefix: "Мои туры",
       notifications: "Уведомления",
@@ -1009,7 +1007,7 @@ export const TRANSLATIONS = {
       mobilePricing: "Цены",
       mobileCities: "Города",
       mobileReviews: "Отзывы",
-      mobileLokafyers: "Хозяева",
+      mobileMezbons: "Хозяева",
       mobileSignIn: "Войти",
       mobileRegisterGuest: "Регистрация (Турист)",
       mobileBecomeHost: "Стать хозяином",
@@ -1021,7 +1019,7 @@ export const TRANSLATIONS = {
         "Открывайте города Узбекистана так, будто гуляете с близким другом-местным жителем: без заученных текстов и строго по вашим интересам.",
       citiesHeading: "Города",
       companyHeading: "Компания и Сотрудничество",
-      becomeLokafyer: "Стать хозяином",
+      becomeMezbon: "Стать хозяином",
       pricing: "Цены",
       reviews: "Отзывы",
       howItWorks: "Как это работает",
@@ -1128,7 +1126,7 @@ export const TRANSLATIONS = {
       nextAria: "Следующие отзывы",
       allReviewsLink: "Читать все отзывы путешественников",
     },
-    lokafyersSection: {
+    mezbonsSection: {
       heading: "Познакомьтесь с хозяевами",
       subtitlePrefix: "Выберите понравившегося местного друга лично или",
       subtitleLink: "отправьте открытый запрос всем подходящим хозяевам",
@@ -1152,7 +1150,7 @@ export const TRANSLATIONS = {
       heading: "Мы уже провели туры...",
       travelersConnected: "Туристов подключено",
       citiesAndRegions: "Городов и регионов",
-      lokafyers: "Хозяев",
+      mezbons: "Хозяев",
       avgRating: "Средняя оценка",
     },
     press: {
@@ -1256,8 +1254,8 @@ export const TRANSLATIONS = {
       ],
       highlightsSuffix: "— главные локации",
       bookPlaceBtn: "Заказать прогулку сюда",
-      lokafyersSuffix: "— хозяева",
-      lokafyersSub:
+      mezbonsSuffix: "— хозяева",
+      mezbonsSub:
         "Выберите местного друга вручную или отправьте открытый запрос всем подходящим хостам",
       broadcastBtn: "Открытый запрос (Broadcast)",
       emptyCityHosts:
@@ -1270,7 +1268,7 @@ export const TRANSLATIONS = {
         "Настоящие впечатления и фотографии туристов, гулявших по городам Узбекистана с местными хозяевами",
       allTab: "Все",
       ctaBtn: "Заказать свою прогулку",
-      lokafyerPrefix: "Хозяин:",
+      mezbonPrefix: "Хозяин:",
     },
     login: {
       title: "Вход в аккаунт",
@@ -1282,7 +1280,6 @@ export const TRANSLATIONS = {
       emailPlaceholder: "Введите email...",
       passwordLabel: "Пароль",
       passwordPlaceholder: "Введите пароль...",
-      forgotTitle: "Демо-пароль: lokafy123",
       forgotLink: "Забыли пароль?",
       submitBtn: "Войти",
       submittingBtn: "Выполняется вход...",

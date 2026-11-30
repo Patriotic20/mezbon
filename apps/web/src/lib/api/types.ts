@@ -89,6 +89,8 @@ export interface Party {
 /** Local = Uzcard/Humo, foreign = Visa/Mastercard/Apple Pay/Alipay+, russia = deposit + cash. */
 export type PaymentRegion = "local" | "foreign" | "russia";
 
+export type Tariff = "local" | "foreign";
+
 export interface PriceBreakdown {
   durationHours: number;
   /** Base for 1 adult. Same for every host, all year round. */
@@ -102,6 +104,10 @@ export interface PriceBreakdown {
   hostUsd: number;
   platformUsd: number;
   totalUzs: number;
+  /** Local: priced and shown in so'm. Foreign: priced in dollars, charged in so'm. */
+  tariff: Tariff;
+  /** So'm per table dollar this price was worked out at. */
+  uzsPerUsd: number;
 }
 
 export type RequestStatus =
@@ -248,13 +254,13 @@ export interface AppNotification {
 }
 
 export interface HostEarnings {
-  /** Captured, waiting for tour end + 24 h. */
-  inEscrowUsd: number;
-  releasedUsd: number;
+  /** Captured, waiting for tour end + 24 h. In so'm, like everything a host is paid. */
+  inEscrowUzs: number;
+  releasedUzs: number;
   /** Internal balance; commission for Russian guests is debited here. */
   balanceUsd: number;
   tipsUsd: number;
-  payouts: { id: string; requestId: string; amountUsd: number; at: string }[];
+  payouts: { id: string; requestId: string; amountUzs: number; at: string }[];
 }
 
 export interface HostSearchFilters {

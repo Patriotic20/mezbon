@@ -20,8 +20,8 @@ export class HostsController {
 
   @Public()
   @Get('hosts')
-  search(@Query({ schema: hostSearchSchema }) query: HostSearchInput) {
-    return this.hosts.search(query);
+  search(@CurrentUser() user: AuthUser | null, @Query({ schema: hostSearchSchema }) query: HostSearchInput) {
+    return this.hosts.search(query, user?.id);
   }
 
   @Public()

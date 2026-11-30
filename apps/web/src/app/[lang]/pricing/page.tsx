@@ -4,7 +4,8 @@ import React, { useMemo, useState } from "react";
 import AppShell from "@/components/app/AppShell";
 import RollButton from "@/components/RollButton";
 import { ChipButton, Panel, PageHeader, Stepper } from "@/components/app/ui";
-import { DURATIONS, MAX_GROUP, formatUsd, formatUzs, quote } from "@/lib/pricing";
+import { DURATIONS, MAX_GROUP, formatMoney, formatUzs, quote } from "@/lib/pricing";
+import { useTariff } from "@/lib/tariff";
 import { useAppT } from "@/lib/i18n-app";
 
 export default function PricingPage() {
@@ -12,10 +13,18 @@ export default function PricingPage() {
   const [duration, setDuration] = useState(2);
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(1);
+  const tariff = useTariff();
   const calc = useMemo(
-    () => quote({ durationHours: duration, party: { adults, children, infants: 0 } }),
-    [duration, adults, children]
+    () => quote({ durationHours: duration, party: { adults, children, infants: 0 }, tariff }),
+    [duration, adults, children, tariff]
   );
+
+  // The worked example from the project description, in the visitor's own money.
+  const example = quote({ durationHours: 3, party: { adults: 2, children: 1, infants: 1 }, tariff });
+  const cell = (hours: number, people: number) => {
+    const p = quote({ durationHours: hours, party: { adults: people, children: 0, infants: 0 }, tariff });
+    return formatMoney(p.tourUsd, p, locale);
+  };
 
   return (
     <AppShell wide>
@@ -41,7 +50,7 @@ export default function PricingPage() {
                     <th scope="row" className="text-left font-semibold py-3 pr-3">{t.common.hours(d)}</th>
                     {Array.from({ length: MAX_GROUP }, (_, i) => (
                       <td key={i} className={`text-right py-3 px-2 ${d === duration && i + 1 === adults ? "text-brand font-bold" : ""}`}>
-                        {formatUsd(quote({ durationHours: d, party: { adults: i + 1, children: 0, infants: 0 } }).tourUsd)}
+                        {cell(d, i + 1)}
                       </td>
                     ))}
                   </tr>
@@ -61,7 +70,12 @@ export default function PricingPage() {
           </div>
           <div className="mt-6 rounded-2xl bg-ink/5 p-4">
             <p className="font-semibold">{t.pricing.example}</p>
-            <p className="mt-1 text-ink">{t.pricing.exampleText}</p>
+            <p className="mt-1 text-ink tabular-nums">
+              {t.common.hours(3)}, {t.booking.adultsLine(2)}, {t.booking.childrenLine(1)}, {t.booking.infantsLine(1)}:{" "}
+              {formatMoney(example.adultsUsd, example, locale)} + {formatMoney(example.childrenUsd, example, locale)} + 0 ={" "}
+              <strong>{formatMoney(example.totalUsd, example, locale)}</strong>. {t.booking.hostGets}: {formatMoney(example.hostUsd, example, locale)},{" "}
+              {t.booking.platformGets.toLowerCase()}: {formatMoney(example.platformUsd, example, locale)}.
+            </p>
           </div>
         </Panel>
 
@@ -84,13 +98,17 @@ export default function PricingPage() {
           </div>
           <dl className="mt-6 grid grid-cols-[1fr_auto] gap-y-2 tabular-nums">
             <dt className="text-muted">{t.booking.total}</dt>
-            <dd className="font-display font-bold text-3xl">{formatUsd(calc.totalUsd)}</dd>
-            <dt className="text-muted text-sm">≈</dt>
-            <dd className="text-muted text-sm text-right">{formatUzs(calc.totalUzs, locale)}</dd>
+            <dd className="font-display font-bold text-3xl">{formatMoney(calc.totalUsd, calc, locale)}</dd>
+            {tariff === "foreign" && (
+              <>
+                <dt className="text-muted text-sm">≈</dt>
+                <dd className="text-muted text-sm text-right">{formatUzs(calc.totalUzs, locale)}</dd>
+              </>
+            )}
             <dt className="text-muted">{t.booking.hostGets} (70%)</dt>
-            <dd className="text-right">{formatUsd(calc.hostUsd)}</dd>
+            <dd className="text-right">{formatMoney(calc.hostUsd, calc, locale)}</dd>
             <dt className="text-muted">{t.booking.platformGets} (30%)</dt>
-            <dd className="text-right">{formatUsd(calc.platformUsd)}</dd>
+            <dd className="text-right">{formatMoney(calc.platformUsd, calc, locale)}</dd>
           </dl>
           <div className="mt-6">
             <RollButton href="/hosts" className="w-full justify-between">{t.search.title}</RollButton>

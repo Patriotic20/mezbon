@@ -41,11 +41,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const first = window.setTimeout(refresh, 0);
     const onChange = () => refresh();
-    window.addEventListener("lokafy-session-change", onChange);
+    window.addEventListener("mezbon-session-change", onChange);
     window.addEventListener("storage", onChange);
     return () => {
       window.clearTimeout(first);
-      window.removeEventListener("lokafy-session-change", onChange);
+      window.removeEventListener("mezbon-session-change", onChange);
       window.removeEventListener("storage", onChange);
     };
   }, [refresh]);
@@ -57,10 +57,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setNotifications(await api.listNotifications().catch(() => []));
     }, 15_000);
     const onMock = async () => setNotifications(await api.listNotifications().catch(() => []));
-    window.addEventListener("lokafy-mock-change", onMock);
+    window.addEventListener("mezbon-data-change", onMock);
     return () => {
       window.clearInterval(id);
-      window.removeEventListener("lokafy-mock-change", onMock);
+      window.removeEventListener("mezbon-data-change", onMock);
     };
   }, [me]);
 

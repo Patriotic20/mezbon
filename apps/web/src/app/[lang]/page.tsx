@@ -5,14 +5,14 @@ import Image from "next/image";
 import Link from "@/components/locale-link";
 import { useRouter } from "@/lib/nav";
 import { ArrowUpRight } from "lucide-react";
-import LokafyNavbar from "@/components/LokafyNavbar";
-import LokafyFooter from "@/components/LokafyFooter";
+import SiteNavbar from "@/components/SiteNavbar";
+import SiteFooter from "@/components/SiteFooter";
 import RollButton from "@/components/RollButton";
 import HostCard from "@/components/app/HostCard";
 import { GUEST_NOTES } from "@/lib/guest-notes";
 import { useLanguage } from "@/context/LanguageContext";
 import { localizeCityContent, localizeCityName } from "@/lib/i18n";
-import { CITY_CATALOG } from "@/types/lokafy";
+import { CITY_CATALOG } from "@/types/catalog";
 import { api, type Host } from "@/lib/api";
 import { CITIES } from "@/lib/geo";
 import ScrollHero from "@/components/scroll/ScrollHero";
@@ -29,7 +29,7 @@ const requestHref = (city?: string) => (city ? `/request/new?city=${city}` : "/r
  * hero, two steps, sideways city lane, host CTA) with variant 2's editorial
  * typography (statement, four-step "how it works", host filter tabs).
  */
-export default function LokafyHomePage() {
+export default function HomePage() {
   const router = useRouter();
   const { locale, t } = useLanguage();
   const [hosts, setHosts] = useState<Host[]>([]);
@@ -59,7 +59,7 @@ export default function LokafyHomePage() {
   useEffect(() => {
     if (hostsLoading) return;
     const hash = window.location.hash;
-    if (hash === "#lokafyers" || hash === "#how-it-works") {
+    if (hash === "#hosts" || hash === "#how-it-works") {
       const target = document.getElementById(hash.slice(1));
       if (target) {
         requestAnimationFrame(() => target.scrollIntoView({ behavior: "auto" }));
@@ -103,7 +103,7 @@ export default function LokafyHomePage() {
 
   return (
     <div className="v2 min-h-screen flex flex-col bg-surface text-ink">
-      <LokafyNavbar />
+      <SiteNavbar />
 
       <main className="grow" data-exit-blur>
         {/* ================= HERO (pinned scroll scene) ================= */}
@@ -215,7 +215,7 @@ export default function LokafyHomePage() {
             </ol>
             <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
               <RollButton href="/request/new">{t.home.wayOpenLink}</RollButton>
-              <a href="#lokafyers" className="v2-textlink">
+              <a href="#hosts" className="v2-textlink">
                 {t.home.wayDirectLink}
                 <ArrowUpRight aria-hidden className="w-4 h-4" strokeWidth={2} />
               </a>
@@ -284,7 +284,7 @@ export default function LokafyHomePage() {
                       />
                     ))}
                   </div>
-                  <RollButton href="#lokafyers" tone="white">
+                  <RollButton href="#hosts" tone="white">
                     {t.home.wayDirectLink}
                   </RollButton>
                 </div>
@@ -295,7 +295,7 @@ export default function LokafyHomePage() {
         </section>
 
         {/* ================= HOSTS ================= */}
-        <section id="lokafyers" aria-labelledby="people-title" className="v2-ch v2-court scroll-mt-[96px]">
+        <section id="hosts" aria-labelledby="people-title" className="v2-ch v2-court scroll-mt-[96px]">
           <div className="v2-wrap">
             <h2 id="people-title" className="v2-h2">
               {t.home.peopleA} <em>{t.home.peopleB}</em>
@@ -327,8 +327,8 @@ export default function LokafyHomePage() {
               </div>
             ) : displayedHosts.length === 0 ? (
               <div className="mt-12 max-w-2xl border-t border-ink/15 pt-8">
-                <h3 className="font-display font-bold text-3xl">{t.lokafyersSection.emptyTitle}</h3>
-                <p className="mt-3 text-muted text-lg leading-relaxed">{t.lokafyersSection.emptyBody}</p>
+                <h3 className="font-display font-bold text-3xl">{t.mezbonsSection.emptyTitle}</h3>
+                <p className="mt-3 text-muted text-lg leading-relaxed">{t.mezbonsSection.emptyBody}</p>
                 <Link href={requestHref(hostCityFilter === "ALL" ? undefined : hostCityFilter)} className="v2-textlink mt-6">
                   {t.home.wayOpenLink}
                   <ArrowUpRight aria-hidden className="w-4 h-4" strokeWidth={2} />
@@ -443,7 +443,7 @@ export default function LokafyHomePage() {
         </section>
       </main>
 
-      <LokafyFooter />
+      <SiteFooter />
 
       {knockAt && (
         <div

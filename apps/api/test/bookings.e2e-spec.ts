@@ -234,6 +234,26 @@ describe('request and confirmation', () => {
 });
 
 describe('booking rules', () => {
+  it('prices a guest whose native language is Uzbek at the local tariff', async () => {
+    const host = await t.host('Aziz');
+    const local = await t.user('GUEST', 'Dilshod', 'uz');
+    const visitor = await t.user('GUEST', 'Emma');
+    const in2h1 = { hostId: host.id, startAt: '2027-10-05T10:00:00+05:00', durationHours: 2, adults: 1 };
+
+    // The same table for both; the so'm differ: 150 000 for a local, 360 000 at the exchange rate.
+    const asLocal = await local.agent.post('/pricing/quote').send(in2h1).expect(200);
+    expect(asLocal.body.price).toMatchObject({ totalCents: 3000, uzsPerUsd: 5000, totalUzs: 150_000 });
+    const asVisitor = await visitor.agent.post('/pricing/quote').send(in2h1).expect(200);
+    expect(asVisitor.body.price).toMatchObject({ totalCents: 3000, uzsPerUsd: 12_000, totalUzs: 360_000 });
+    // Nobody signed in: the visitor's price.
+    expect((await t.agent().post('/pricing/quote').send(in2h1).expect(200)).body.price.totalUzs).toBe(360_000);
+
+    // What is held on the card is the local amount, and the booking keeps its rate.
+    const booked = await local.agent.post('/bookings').send(tour(host.id, after(2 * DAY), { durationHours: 3, adults: 2, children: 1 })).expect(201);
+    expect(booked.body.price).toEqual({ totalCents: 8400, totalUzs: 420_000, uzsPerUsd: 5000 });
+    expect(t.provider.operations.at(-1)).toMatchObject({ amountUzs: 420_000 });
+  });
+
   it('prices a tour by its length and group, the same with every host and in every month', async () => {
     const [aziz, dilnoza] = await Promise.all([t.host('Aziz'), t.host('Dilnoza')]);
     // Base 2 h = $30; two adults = 150%. October used to cost 15% more; no month does now.

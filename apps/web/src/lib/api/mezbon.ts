@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The Meezbon.uz pages talk to the `LokafyApi` interface (./client.ts). This
+ * The Meezbon.uz pages talk to the `ApiClient` interface (./client.ts). This
  * implementation answers it from the real NestJS API (`/api/*`, session in
  * httpOnly cookies), translating the API's DTOs (@mezbon/shared) into the
  * shapes the pages were built against (./types.ts) and back.
@@ -23,9 +23,9 @@ import {
   type PublicHostDto,
 } from "@mezbon/shared";
 import { api as call, ApiError as FetchError } from "@/lib/fetcher";
-import { quote } from "@/lib/pricing";
+import { quote, tariffOfBooking } from "@/lib/pricing";
 import { cityRegion } from "@/lib/geo";
-import { ApiError, type LokafyApi, type Me } from "./client";
+import { ApiError, type ApiClient, type Me } from "./client";
 import type {
   AppNotification,
   Application,
@@ -144,12 +144,15 @@ function tashkentIso(date: string, time: string): string {
 function priceOf(
   b: { durationHours: number; adults: number; children: number; infants: number; startAt: string },
   totalCents: number,
+  uzsPerUsd: number,
   hostShareCents?: number,
   uzs?: number,
 ): PriceBreakdown {
   const base = quote({
     durationHours: b.durationHours,
     party: { adults: b.adults, children: b.children, infants: b.infants },
+    tariff: tariffOfBooking(uzsPerUsd),
+    uzsPerUsd,
   });
   // The breakdown lines are for display; the totals are what the API charged.
   const totalUsd = totalCents / 100;
@@ -311,7 +314,7 @@ function requestFromBooking(b: BookingDto): TourRequest {
     party: { adults: b.adults, children: b.children, infants: b.infants },
     meetingPoint: b.meetingPoint,
     paymentRegion: "local",
-    price: priceOf(b, b.price.totalCents, b.price.hostShareCents, b.price.totalUzs),
+    price: priceOf(b, b.price.totalCents, b.price.uzsPerUsd, b.price.hostShareCents, b.price.totalUzs),
     status: STATUS[b.status],
     payment: paymentOf(b),
     createdAt: b.createdAt,
@@ -351,7 +354,7 @@ function requestFromOpen(o: OpenRequestDto): TourRequest {
     party: { adults: o.adults, children: o.children, infants: o.infants },
     meetingPoint: o.meetingPoint,
     paymentRegion: "local",
-    price: priceOf(o, o.totalCents, o.hostShareCents),
+    price: priceOf(o, o.totalCents, o.uzsPerUsd, o.hostShareCents),
     status: "pending",
     payment: "none",
     createdAt: o.createdAt,
@@ -402,7 +405,7 @@ let currentRole: Session["role"] | null = null;
 const bookingGuest = new Map<string, string>();
 
 function signalSession() {
-  window.dispatchEvent(new Event("lokafy-session-change"));
+  window.dispatchEvent(new Event("mezbon-session-change"));
 }
 
 async function getMe(): Promise<MeDto | null> {
@@ -444,7 +447,7 @@ async function saveHostProfile(me: MeDto, patch: Partial<HostPrivate>): Promise<
 
 // ------------------------------------------------------------------ the API
 
-export const mezbonApi: LokafyApi & {
+export const mezbonApi: ApiClient & {
   setPayoutCard(cardNumber: string): Promise<HostPrivate>;
   submitForReview(): Promise<HostPrivate>;
   uploadPhoto(dataUrl: string): Promise<void>;
@@ -756,17 +759,18 @@ export const mezbonApi: LokafyApi & {
 
   async getEarnings(): Promise<HostEarnings> {
     const rows = await request<BookingDto[]>("/bookings", { query: { side: "host" } });
-    const cents = (n: number) => Math.round(n) / 100;
+    // Bookings are priced at different rates (a local guest's and a visitor's), so they only add up in so'm.
+    const uzs = (b: BookingDto, cents: number) => Math.round((cents * b.price.uzsPerUsd) / 100);
     const sent = rows.filter((b) => b.payout?.status === "SENT");
     return {
-      inEscrowUsd: cents(rows.filter((b) => b.status === "CONFIRMED").reduce((sum, b) => sum + (b.price.hostShareCents ?? 0), 0)),
-      releasedUsd: cents(sent.reduce((sum, b) => sum + (b.payout?.amountCents ?? 0), 0)),
+      inEscrowUzs: rows.filter((b) => b.status === "CONFIRMED").reduce((sum, b) => sum + uzs(b, b.price.hostShareCents ?? 0), 0),
+      releasedUzs: sent.reduce((sum, b) => sum + uzs(b, b.payout?.amountCents ?? 0), 0),
       balanceUsd: 0,
       tipsUsd: 0,
       payouts: sent.map((b) => ({
         id: b.id,
         requestId: b.id,
-        amountUsd: cents(b.payout?.amountCents ?? 0),
+        amountUzs: uzs(b, b.payout?.amountCents ?? 0),
         at: b.payout?.sentAt ?? b.payout?.scheduledAt ?? b.createdAt,
       })),
     };

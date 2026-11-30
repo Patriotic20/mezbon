@@ -1,4 +1,5 @@
-import type { Party, PriceBreakdown } from "@/lib/api/types";
+import { LOCAL_UZS_PER_USD, tariffForNativeLanguage, tariffOfRate } from "@mezbon/shared";
+import type { Party, PriceBreakdown, Tariff } from "@/lib/api/types";
 
 /** Recommended price for one adult, by tour length (spec, "Tariflar"). */
 export const BASE_PRICE_USD: Record<number, number> = {
@@ -19,6 +20,24 @@ export const MAX_GROUP = 6;
 export const HOST_SHARE = 0.7;
 export const PLATFORM_SHARE = 0.3;
 export const USD_TO_UZS = 12_000;
+
+/**
+ * One table, two tariffs (packages/shared/src/pricing.ts): a visitor pays it in
+ * dollars at the exchange rate, a local guest pays 5 000 so'm per table dollar.
+ */
+export function rateFor(tariff: Tariff): number {
+  return tariff === "local" ? LOCAL_UZS_PER_USD : USD_TO_UZS;
+}
+
+/** Local for a guest whose native language is Uzbek. */
+export function tariffForLanguage(code: string): Tariff {
+  return tariffForNativeLanguage(code) === "LOCAL" ? "local" : "foreign";
+}
+
+/** The tariff a booking was priced at, from the rate the API sends with it. */
+export function tariffOfBooking(uzsPerUsd: number): Tariff {
+  return tariffOfRate(uzsPerUsd) === "LOCAL" ? "local" : "foreign";
+}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -43,6 +62,10 @@ export function adultsMultiplier(adults: number): number {
 export interface QuoteInput {
   durationHours: number;
   party: Party;
+  /** Whose price this is; a visitor's when omitted. */
+  tariff?: Tariff;
+  /** The rate of an existing booking, when it is known; otherwise the tariff's own. */
+  uzsPerUsd?: number;
   tipUsd?: number;
 }
 
@@ -62,6 +85,8 @@ export function quote(input: QuoteInput): PriceBreakdown {
   const platformUsd = round2(tourUsd * PLATFORM_SHARE);
   const hostUsd = round2(tourUsd - platformUsd + tipUsd);
   const totalUsd = round2(tourUsd + tipUsd);
+  const tariff = input.tariff ?? "foreign";
+  const uzsPerUsd = input.uzsPerUsd ?? rateFor(tariff);
 
   return {
     durationHours: input.durationHours,
@@ -73,13 +98,15 @@ export function quote(input: QuoteInput): PriceBreakdown {
     totalUsd,
     hostUsd,
     platformUsd,
-    totalUzs: Math.round(totalUsd * USD_TO_UZS),
+    totalUzs: Math.round(totalUsd * uzsPerUsd),
+    tariff,
+    uzsPerUsd,
   };
 }
 
 /** Cheapest tour (2 h, 1 adult), for cards. */
-export function fromPriceUsd(): number {
-  return quote({ durationHours: 2, party: { adults: 1, children: 0, infants: 0 } }).tourUsd;
+export function fromPrice(tariff: Tariff): PriceBreakdown {
+  return quote({ durationHours: 2, party: { adults: 1, children: 0, infants: 0 }, tariff });
 }
 
 export function formatUsd(n: number): string {
@@ -91,3 +118,15 @@ export function formatUzs(n: number, locale: string): string {
   return locale === "en" ? `${s} UZS` : `${s} so'm`.replace("so'm", locale === "ru" ? "сум" : "soʻm");
 }
 
+/**
+ * An amount of a price the way its payer reads it: so'm under the local tariff,
+ * dollars under the visitor's. `usd` is in table dollars, as every line of a breakdown is.
+ */
+export function formatMoney(usd: number, price: Pick<PriceBreakdown, "tariff" | "uzsPerUsd">, locale: string): string {
+  return price.tariff === "local" ? formatUzs(Math.round(usd * price.uzsPerUsd), locale) : formatUsd(usd);
+}
+
+/** What a host is paid, always in so'm: that is the money that reaches their card. */
+export function formatHostMoney(usd: number, price: Pick<PriceBreakdown, "uzsPerUsd">, locale: string): string {
+  return formatUzs(Math.round(usd * price.uzsPerUsd), locale);
+}

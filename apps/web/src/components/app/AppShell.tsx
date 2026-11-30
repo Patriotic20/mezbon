@@ -1,8 +1,8 @@
 "use client";
 
 import React, { Suspense } from "react";
-import LokafyNavbar from "@/components/LokafyNavbar";
-import LokafyFooter from "@/components/LokafyFooter";
+import SiteNavbar from "@/components/SiteNavbar";
+import SiteFooter from "@/components/SiteFooter";
 
 /** Page frame for app screens: floating nav, content column, footer. */
 export default function AppShell({
@@ -14,7 +14,7 @@ export default function AppShell({
 }) {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-ink">
-      <LokafyNavbar />
+      <SiteNavbar />
       <main
         className={`grow w-full mx-auto px-5 md:px-10 pt-28 md:pt-32 pb-24 ${
           wide ? "max-w-[1320px]" : "max-w-[1100px]"
@@ -23,7 +23,7 @@ export default function AppShell({
         {/* Pages read the URL and the clock on the client; Suspense lets them stream. */}
         <Suspense>{children}</Suspense>
       </main>
-      <LokafyFooter />
+      <SiteFooter />
     </div>
   );
 }

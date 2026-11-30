@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { AdminBookingDto, AdminComplaintDto, AdminHostDto, AdminPartyDto, AdminPayoutDto } from "@mezbon/shared";
-import LokafyFooter from "@/components/LokafyFooter";
-import LokafyNavbar from "@/components/LokafyNavbar";
+import SiteFooter from "@/components/SiteFooter";
+import SiteNavbar from "@/components/SiteNavbar";
 import { SignedIn } from "@/components/guards";
 import { StatusBadge } from "@/components/host-bits";
 import { Alert, Avatar, Badge, Button, Card, Empty, Input, Page, PageLoading, Textarea } from "@/components/app-ui";
@@ -250,11 +250,11 @@ function AdminPanel() {
 export default function AdminPage() {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-ink">
-      <LokafyNavbar />
+      <SiteNavbar />
       <main className="grow">
         <SignedIn role="ADMIN">{() => <AdminPanel />}</SignedIn>
       </main>
-      <LokafyFooter />
+      <SiteFooter />
     </div>
   );
 }

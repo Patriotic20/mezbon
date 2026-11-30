@@ -1,6 +1,6 @@
 import React from "react";
 
-interface LokafyLogoProps {
+interface MeezbonLogoProps {
   className?: string;
   showUzDomain?: boolean;
   inverted?: boolean;
@@ -10,11 +10,11 @@ interface LokafyLogoProps {
  * Wordmark only. The circle-and-chevrons mark came from another product and
  * was removed; a real Meezbon mark can be added here once it exists.
  */
-export default function LokafyLogo({
+export default function MeezbonLogo({
   className = "h-10",
   showUzDomain = true,
   inverted = false,
-}: LokafyLogoProps) {
+}: MeezbonLogoProps) {
   const wordColor = inverted ? "#ffffff" : "#0d1b2a";
   const uzColor = inverted ? "#f2a93b" : "#0c5468";
 

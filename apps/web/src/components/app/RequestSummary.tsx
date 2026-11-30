@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "@/components/locale-link";
 import type { TourRequest } from "@/lib/api/types";
-import { formatUsd } from "@/lib/pricing";
+import { formatHostMoney, formatMoney } from "@/lib/pricing";
 import { cityName } from "@/lib/geo";
 import { useAppT } from "@/lib/i18n-app";
 import { Countdown, StatusPill } from "./ui";
@@ -67,7 +67,7 @@ export default function RequestSummary({ r, href, perspective }: { r: TourReques
           )}
         </span>
         <span className="text-right shrink-0 tabular-nums">
-          <span className="block font-bold">{formatUsd(perspective === "guest" ? r.price.totalUsd : r.price.hostUsd)}</span>
+          <span className="block font-bold">{perspective === "guest" ? formatMoney(r.price.totalUsd, r.price, locale) : formatHostMoney(r.price.hostUsd, r.price, locale)}</span>
         </span>
       </Link>
     </li>

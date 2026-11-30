@@ -20,10 +20,10 @@ export default function Chat({ requestId, me, open }: { requestId: string; me: R
   useEffect(() => {
     load();
     const id = window.setInterval(load, 5000);
-    window.addEventListener("lokafy-mock-change", load);
+    window.addEventListener("mezbon-data-change", load);
     return () => {
       window.clearInterval(id);
-      window.removeEventListener("lokafy-mock-change", load);
+      window.removeEventListener("mezbon-data-change", load);
     };
   }, [load]);
 

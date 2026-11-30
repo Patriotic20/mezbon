@@ -305,7 +305,6 @@ const uz = {
     kids: "Bolalar",
     kidsNote: "3 yoshgacha tekin. 3–12 yosh: asosiy narxning 50%i. Guruh ko'pi bilan 6 kishi.",
     example: "Misol",
-    exampleText: "3 soatlik tur, 2 katta, 1 bola (7 yosh), 1 chaqaloq: 63$ + 21$ + 0$ = 84$ (~1 008 000 so'm). Mezbonga 58,8$, platformaga 25,2$.",
     tips: "Choychaqa to'liq mezbonga o'tadi, platforma undan komissiya olmaydi.",
     escrow: "To'lov qanday ishlaydi",
     escrowSteps: [
@@ -720,7 +719,6 @@ const en: AppDict = {
     kids: "Children",
     kidsNote: "Under 3 free. Ages 3–12: 50% of the base price. A group is at most 6 people.",
     example: "Example",
-    exampleText: "3-hour tour, 2 adults, 1 child (7), 1 infant: $63 + $21 + $0 = $84 (~1,008,000 UZS). Host $58.80, platform $25.20.",
     tips: "Tips go 100% to the host; the platform takes no commission on them.",
     escrow: "How payment works",
     escrowSteps: [
@@ -1131,7 +1129,6 @@ const ru: AppDict = {
     kids: "Дети",
     kidsNote: "До 3 лет бесплатно. 3–12 лет: 50% базовой цены. В группе не больше 6 человек.",
     example: "Пример",
-    exampleText: "Тур 3 часа, 2 взрослых, 1 ребёнок (7 лет), 1 малыш: $63 + $21 + $0 = $84 (~1 008 000 сум). Хозяину $58,80, платформе $25,20.",
     tips: "Чаевые полностью уходят хозяину, платформа с них комиссию не берёт.",
     escrow: "Как работает оплата",
     escrowSteps: [
