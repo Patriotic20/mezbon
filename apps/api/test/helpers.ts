@@ -13,7 +13,7 @@ import { setupApp } from '../src/setup.js';
 
 export const HOUR = 60 * 60 * 1000;
 export const MINUTE = 60 * 1000;
-/** Thursday 10 June 2027, 12:00 in Tashkent. Summer: no seasonal adjustment. */
+/** Thursday 10 June 2027, 12:00 in Tashkent. */
 export const NOON = new Date('2027-06-10T12:00:00+05:00');
 const PASSWORD = 'correct horse battery';
 

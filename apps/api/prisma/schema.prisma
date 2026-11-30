@@ -192,9 +192,8 @@ model Booking {
   note          String?
 
   // Price snapshot, taken when the request was sent. Money is in US cents.
-  // The price depends on the length, the group and the season, never on the host.
+  // The price depends on the length and the group, never on the host or the time of year.
   baseCents        Int
-  seasonPct        Int
   totalCents       Int
   platformFeeCents Int
   hostShareCents   Int

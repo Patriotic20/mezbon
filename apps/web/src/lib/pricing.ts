@@ -22,18 +22,6 @@ export const USD_TO_UZS = 12_000;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Spring and autumn +15%, winter −15%, summer as listed. Month is 1–12. */
-export function seasonFactorForMonth(month: number): number {
-  if ([3, 4, 5, 9, 10, 11].includes(month)) return 1.15;
-  if ([12, 1, 2].includes(month)) return 0.85;
-  return 1;
-}
-
-export function seasonFactorForDate(isoDate: string): number {
-  const month = Number(isoDate.slice(5, 7));
-  return Number.isFinite(month) && month >= 1 ? seasonFactorForMonth(month) : 1;
-}
-
 export function groupSize(party: Party): number {
   return party.adults + party.children;
 }
@@ -55,8 +43,6 @@ export function adultsMultiplier(adults: number): number {
 export interface QuoteInput {
   durationHours: number;
   party: Party;
-  /** YYYY-MM-DD; omit to skip the seasonal factor. */
-  date?: string;
   tipUsd?: number;
 }
 
@@ -67,8 +53,7 @@ export interface QuoteInput {
 export function quote(input: QuoteInput): PriceBreakdown {
   const recommended = BASE_PRICE_USD[input.durationHours];
   if (!recommended) throw new Error(`Unsupported duration ${input.durationHours}`);
-  const seasonFactor = input.date ? seasonFactorForDate(input.date) : 1;
-  const base = recommended * seasonFactor;
+  const base = recommended;
 
   const adultsUsd = round2(base * adultsMultiplier(input.party.adults));
   const childrenUsd = round2(base * CHILD_RATE * input.party.children);
@@ -89,11 +74,10 @@ export function quote(input: QuoteInput): PriceBreakdown {
     hostUsd,
     platformUsd,
     totalUzs: Math.round(totalUsd * USD_TO_UZS),
-    seasonFactor,
   };
 }
 
-/** Cheapest tour (2 h, 1 adult, no season), for cards. */
+/** Cheapest tour (2 h, 1 adult), for cards. */
 export function fromPriceUsd(): number {
   return quote({ durationHours: 2, party: { adults: 1, children: 0, infants: 0 } }).tourUsd;
 }

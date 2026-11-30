@@ -150,7 +150,6 @@ function priceOf(
   const base = quote({
     durationHours: b.durationHours,
     party: { adults: b.adults, children: b.children, infants: b.infants },
-    date: tashkentParts(b.startAt).date,
   });
   // The breakdown lines are for display; the totals are what the API charged.
   const totalUsd = totalCents / 100;

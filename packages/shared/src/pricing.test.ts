@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcPrice, PricingError, seasonPctForDate } from './pricing.js';
+import { calcPrice, PricingError } from './pricing.js';
 
 /** The tariff table from the project description, in dollars. */
 const TABLE: Record<number, number[]> = {
@@ -32,17 +32,16 @@ describe('calcPrice', () => {
     expect(calcPrice({ durationHours: 2, adults: 1, children: 1 }).totalCents).toBe(4500);
   });
 
-  it('applies the season to the base price', () => {
-    const autumn = calcPrice({ durationHours: 2, adults: 2, seasonPct: 15 });
-    expect(autumn.adjustedBaseCents).toBe(3450); // 30.00 * 1.15
-    expect(autumn.totalCents).toBe(5175); // 34.50 * 1.5
-    expect(calcPrice({ durationHours: 2, adults: 2, seasonPct: -15 }).totalCents).toBe(3825); // 25.50 * 1.5
+  it('costs the same in every month', () => {
+    // There is no seasonal adjustment: the table is the price all year round.
+    expect(calcPrice({ durationHours: 2, adults: 2 }).totalCents).toBe(4500);
+    expect('seasonPct' in calcPrice({ durationHours: 2, adults: 2 })).toBe(false);
   });
 
   it('always splits the price without losing a cent', () => {
-    for (const seasonPct of [-15, 0, 15]) {
+    for (const durationHours of [2, 3, 4, 5, 6]) {
       for (let adults = 1; adults <= 4; adults++) {
-        const p = calcPrice({ durationHours: 3, adults, children: 2, seasonPct });
+        const p = calcPrice({ durationHours, adults, children: 2 });
         expect(p.hostShareCents + p.platformFeeCents).toBe(p.totalCents);
       }
     }
@@ -64,16 +63,5 @@ describe('calcPrice', () => {
     expect(() => calcPrice({ durationHours: 7, adults: 1 })).toThrow('INVALID_DURATION');
     expect(() => calcPrice({ durationHours: 2, adults: 0, children: 1 })).toThrow('NO_ADULTS');
     expect(() => calcPrice({ durationHours: 2, adults: 1.5 })).toThrow('INVALID_COUNT');
-  });
-});
-
-describe('seasonPctForDate', () => {
-  it('follows the Tashkent calendar', () => {
-    expect(seasonPctForDate(new Date('2027-04-10T09:00:00+05:00'))).toBe(15);
-    expect(seasonPctForDate(new Date('2027-07-10T09:00:00+05:00'))).toBe(0);
-    expect(seasonPctForDate(new Date('2027-10-10T09:00:00+05:00'))).toBe(15);
-    expect(seasonPctForDate(new Date('2027-01-10T09:00:00+05:00'))).toBe(-15);
-    // 1 March 02:00 in Tashkent is still 28 February in UTC
-    expect(seasonPctForDate(new Date('2027-03-01T02:00:00+05:00'))).toBe(15);
   });
 });

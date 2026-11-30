@@ -6,7 +6,6 @@ import {
   HOUR_MS,
   rankApplicants,
   requiresActiveNow,
-  seasonPctForDate,
   tashkentDate,
   TooLateToBookError,
   type CreateOpenRequestInput,
@@ -85,7 +84,7 @@ export class OpenRequestsService {
     });
     if (recipients.length === 0) throw conflict(window.activeNowOnly ? 'NO_ACTIVE_HOSTS_IN_CITY' : 'NO_HOSTS_IN_CITY');
 
-    const price = this.hosts.priceFor(input, input.startAt);
+    const price = this.hosts.priceFor(input);
     const created = await this.prisma.booking.create({
       data: {
         guestId,
@@ -103,7 +102,6 @@ export class OpenRequestsService {
         infants: input.infants,
         meetingPoint: input.meetingPoint,
         baseCents: price.baseCents,
-        seasonPct: seasonPctForDate(input.startAt),
         totalCents: price.totalCents,
         platformFeeCents: price.platformFeeCents,
         hostShareCents: price.hostShareCents,

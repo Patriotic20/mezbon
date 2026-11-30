@@ -46,11 +46,9 @@ export default function RequestForm({ initialCity = "" }: { initialCity?: string
 
   const party = { adults, children, infants };
   const price = useMemo(
-    () => quote({ durationHours: duration, party: { adults, children, infants }, date }),
-    [duration, adults, children, infants, date]
+    () => quote({ durationHours: duration, party: { adults, children, infants } }),
+    [duration, adults, children, infants]
   );
-  const seasonPct =
-    price.seasonFactor === 1 ? null : `${price.seasonFactor > 1 ? "+" : "−"}${Math.round(Math.abs(price.seasonFactor - 1) * 100)}%`;
 
   const now = useNow(30_000);
   const win = useMemo(() => (now ? responseWindow(new Date(now), tourStart(date, time)) : null), [now, date, time]);
@@ -220,7 +218,6 @@ export default function RequestForm({ initialCity = "" }: { initialCity?: string
                 <dd>{formatUsd(price.childrenUsd)}</dd>
               </>
             )}
-            {seasonPct && <dt className="col-span-2 text-muted">{t.booking.season(seasonPct)}</dt>}
           </dl>
           <p className="mt-3 text-xs text-muted leading-relaxed">{t.flow.estimateNote}</p>
         </div>

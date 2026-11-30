@@ -4,7 +4,6 @@ import {
   calcPrice,
   HOUR_MS,
   requiresActiveNow,
-  seasonPctForDate,
   type HostProfileInput,
   type HostSearchInput,
   type PriceBreakdown,
@@ -48,8 +47,8 @@ export class HostsService {
   ) {}
 
   /** What the given tour costs, with any host. Used for search results, quotes and bookings alike. */
-  priceFor(group: TourGroup, startAt: Date): PriceBreakdown {
-    return calcPrice({ ...group, seasonPct: seasonPctForDate(startAt), uzsPerUsd: this.config.uzsPerUsd });
+  priceFor(group: TourGroup): PriceBreakdown {
+    return calcPrice({ ...group, uzsPerUsd: this.config.uzsPerUsd });
   }
 
   isActiveNow(profile: Pick<HostProfile, 'activeNowUntil'>, now: Date): boolean {
@@ -111,7 +110,7 @@ export class HostsService {
     const offset = (input.page - 1) * PAGE_SIZE;
     return {
       items: hosts.slice(offset, offset + PAGE_SIZE),
-      price: this.priceFor(input, startAt),
+      price: this.priceFor(input),
       total: hosts.length,
       page: input.page,
       pageSize: PAGE_SIZE,

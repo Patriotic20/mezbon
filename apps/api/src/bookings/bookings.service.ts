@@ -9,7 +9,6 @@ import {
   maskContacts,
   MAX_ACTIVE_REQUESTS_PER_DATE,
   MINUTE_MS,
-  seasonPctForDate,
   tashkentDate,
   TooLateToBookError,
   type BookingStatus,
@@ -75,7 +74,7 @@ export class BookingsService {
     const now = this.clock.now();
     const { window, reason } = await this.bookability(host, input.startAt, input.durationHours, now);
     return {
-      price: this.hosts.priceFor(input, input.startAt),
+      price: this.hosts.priceFor(input),
       respondBy: window?.respondBy ?? null,
       bookable: reason === null,
       reason,
@@ -123,7 +122,7 @@ export class BookingsService {
     if (pending.some((b) => b.hostId === input.hostId)) throw conflict('ALREADY_REQUESTED');
     if (pending.length >= MAX_ACTIVE_REQUESTS_PER_DATE) throw conflict('TOO_MANY_REQUESTS');
 
-    const price = this.hosts.priceFor(input, input.startAt);
+    const price = this.hosts.priceFor(input);
     const created = await this.prisma.booking.create({
       data: {
         guestId,
@@ -139,7 +138,6 @@ export class BookingsService {
         note: input.note ? maskContacts(input.note) : null,
         city: host.hostProfile.city,
         baseCents: price.baseCents,
-        seasonPct: seasonPctForDate(input.startAt),
         totalCents: price.totalCents,
         platformFeeCents: price.platformFeeCents,
         hostShareCents: price.hostShareCents,

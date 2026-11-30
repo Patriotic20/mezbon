@@ -63,7 +63,6 @@ export default function PricingPage() {
             <p className="font-semibold">{t.pricing.example}</p>
             <p className="mt-1 text-ink">{t.pricing.exampleText}</p>
           </div>
-          <p className="mt-4 text-sm text-muted">{t.host.seasonNote}</p>
         </Panel>
 
         <Panel className="lg:sticky lg:top-28">

@@ -372,7 +372,7 @@
       "languages": "languages",
       "payoutCard": "payout card"
     },
-    "priceNote": "You do not set a price: it depends only on the length of the walk, the size of the group and the season, and you receive 70% of it."
+    "priceNote": "You do not set a price: it depends only on the length of the walk and the size of the group, and you receive 70% of it."
   },
   "dashboard": {
     "title": "Host dashboard",

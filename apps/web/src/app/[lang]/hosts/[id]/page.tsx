@@ -9,7 +9,6 @@ import AppShell from "@/components/app/AppShell";
 import { Empty, Panel, Skeleton, Stars } from "@/components/app/ui";
 import { api, type Host, type Review } from "@/lib/api";
 import { ageFromBirthYear } from "@/lib/booking-rules";
-import { DURATIONS, MAX_GROUP, formatUsd, quote } from "@/lib/pricing";
 import { cityName, cityRegion, languageName } from "@/lib/geo";
 import { useAppT } from "@/lib/i18n-app";
 
@@ -114,35 +113,6 @@ function HostProfilePageInner() {
             <p className="mt-2 text-sm text-muted flex gap-2">
               <MapPin className="w-4 h-4 mt-0.5 shrink-0" aria-hidden /> {t.host.meeting}
             </p>
-          </Panel>
-
-          <Panel>
-            <h2 className="font-display font-bold text-2xl">{t.host.priceTable}</h2>
-            <p className="mt-2 text-sm text-muted">{t.host.priceTableNote} {t.host.seasonNote}</p>
-            <div className="mt-5 overflow-x-auto -mx-2 px-2">
-              <table className="w-full min-w-[520px] text-sm tabular-nums">
-                <thead>
-                  <tr className="text-muted">
-                    <th scope="col" className="text-left font-medium py-2 pr-3">{t.host.duration}</th>
-                    {Array.from({ length: MAX_GROUP }, (_, i) => (
-                      <th key={i} scope="col" className="text-right font-medium py-2 px-2">{t.host.people(i + 1)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {DURATIONS.map((d) => (
-                    <tr key={d} className="border-t border-line">
-                      <th scope="row" className="text-left font-semibold py-2.5 pr-3">{t.common.hours(d)}</th>
-                      {Array.from({ length: MAX_GROUP }, (_, i) => (
-                        <td key={i} className="text-right py-2.5 px-2">
-                          {formatUsd(quote({ durationHours: d, party: { adults: i + 1, children: 0, infants: 0 } }).tourUsd)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </Panel>
 
           <Panel>

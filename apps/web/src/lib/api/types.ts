@@ -91,7 +91,7 @@ export type PaymentRegion = "local" | "foreign" | "russia";
 
 export interface PriceBreakdown {
   durationHours: number;
-  /** Base for 1 adult after the season factor. Same for every host. */
+  /** Base for 1 adult. Same for every host, all year round. */
   baseUsd: number;
   adultsUsd: number;
   childrenUsd: number;
@@ -102,7 +102,6 @@ export interface PriceBreakdown {
   hostUsd: number;
   platformUsd: number;
   totalUzs: number;
-  seasonFactor: number;
 }
 
 export type RequestStatus =

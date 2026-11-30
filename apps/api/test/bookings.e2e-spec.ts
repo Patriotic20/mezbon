@@ -234,14 +234,14 @@ describe('request and confirmation', () => {
 });
 
 describe('booking rules', () => {
-  it('prices a tour by its length, group and season, the same with every host', async () => {
+  it('prices a tour by its length and group, the same with every host and in every month', async () => {
     const [aziz, dilnoza] = await Promise.all([t.host('Aziz'), t.host('Dilnoza')]);
-    // October: autumn, +15%. Base 2 h = $30 -> $34.50; two adults = 150%.
+    // Base 2 h = $30; two adults = 150%. October used to cost 15% more; no month does now.
     const tourIn = { startAt: '2027-10-05T10:00:00+05:00', durationHours: 2, adults: 2 };
     const quote = (hostId: string) => t.agent().post('/pricing/quote').send({ hostId, ...tourIn }).expect(200);
 
     const first = await quote(aziz.id);
-    expect(first.body.price).toMatchObject({ adjustedBaseCents: 3450, totalCents: 5175, platformFeeCents: 1553, hostShareCents: 3622 });
+    expect(first.body.price).toMatchObject({ baseCents: 3000, totalCents: 4500, platformFeeCents: 1350, hostShareCents: 3150 });
     expect(first.body).toMatchObject({ bookable: true, reason: null });
     expect((await quote(dilnoza.id)).body.price).toEqual(first.body.price);
 
