@@ -19,7 +19,7 @@ import { Alert, Avatar, Badge, Button, Field, Input, PhoneInput, Select, Textare
 
 /** Saves through the API and puts the returned profile straight into the cache. */
 /** The server accepts people of 16 and older; the form offers the same range. */
-const MAX_BIRTH_YEAR = new Date().getFullYear() - 16;
+export const MAX_BIRTH_YEAR = new Date().getFullYear() - 16;
 
 function useSaveMe<Vars>(request: (vars: Vars) => Promise<MeDto>) {
   const queryClient = useQueryClient();
@@ -46,6 +46,46 @@ function Form({ onSubmit, children }: { onSubmit: () => void; children: ReactNod
   );
 }
 
+/** The languages a person speaks, each with a level. Used in the profile and when a host signs up. */
+export function LanguagesField({ value, onChange }: { value: LanguageDto[]; onChange: (value: LanguageDto[]) => void }) {
+  const t = useTranslations();
+  const unused = LANGUAGE_CODES.filter((code) => !value.some((l) => l.code === code));
+  const patch = (i: number, change: Partial<LanguageDto>) => onChange(value.map((l, j) => (j === i ? { ...l, ...change } : l)));
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-ink">{t("profile.languages")}</legend>
+      <div className="space-y-2">
+        {value.map((language, i) => (
+          <div key={language.code} className="flex gap-2">
+            <Select value={language.code} aria-label={t("common.language")} onChange={(e) => patch(i, { code: e.target.value })}>
+              {[language.code, ...unused].map((code) => (
+                <option key={code} value={code}>
+                  {t.has(`languages.${code}`) ? t(`languages.${code}`) : code}
+                </option>
+              ))}
+            </Select>
+            <Select value={language.level} aria-label={t("profile.level")} onChange={(e) => patch(i, { level: e.target.value as LanguageLevel })}>
+              {LANGUAGE_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {t(`levels.${level}`)}
+                </option>
+              ))}
+            </Select>
+            <Button variant="ghost" aria-label={t("profile.removeLanguage")} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              ✕
+            </Button>
+          </div>
+        ))}
+      </div>
+      {unused[0] && value.length < 10 && (
+        <Button variant="ghost" className="mt-2" onClick={() => onChange([...value, { code: unused[0]!, level: "CONVERSATIONAL" }])}>
+          + {t("profile.addLanguage")}
+        </Button>
+      )}
+    </fieldset>
+  );
+}
+
 export function PersonalForm({ me, forHost = false }: { me: MeDto; forHost?: boolean }) {
   const t = useTranslations();
   const [firstName, setFirstName] = useState(me.firstName);
@@ -61,9 +101,6 @@ export function PersonalForm({ me, forHost = false }: { me: MeDto; forHost?: boo
       body: { firstName, lastName, patronymic, birthYear: birthYear ? Number(birthYear) : null, gender, languages },
     }),
   );
-
-  const unused = LANGUAGE_CODES.filter((code) => !languages.some((l) => l.code === code));
-  const setLanguage = (i: number, patch: Partial<LanguageDto>) => setLanguages(languages.map((l, j) => (j === i ? { ...l, ...patch } : l)));
 
   return (
     <Form onSubmit={() => save.mutate(undefined)}>
@@ -100,37 +137,7 @@ export function PersonalForm({ me, forHost = false }: { me: MeDto; forHost?: boo
         </Field>
       </div>
 
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">{t("profile.languages")}</legend>
-        <div className="space-y-2">
-          {languages.map((language, i) => (
-            <div key={language.code} className="flex gap-2">
-              <Select value={language.code} aria-label={t("common.language")} onChange={(e) => setLanguage(i, { code: e.target.value })}>
-                {[language.code, ...unused].map((code) => (
-                  <option key={code} value={code}>
-                    {t.has(`languages.${code}`) ? t(`languages.${code}`) : code}
-                  </option>
-                ))}
-              </Select>
-              <Select value={language.level} aria-label={t("profile.level")} onChange={(e) => setLanguage(i, { level: e.target.value as LanguageLevel })}>
-                {LANGUAGE_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {t(`levels.${level}`)}
-                  </option>
-                ))}
-              </Select>
-              <Button variant="ghost" aria-label={t("profile.removeLanguage")} onClick={() => setLanguages(languages.filter((_, j) => j !== i))}>
-                ✕
-              </Button>
-            </div>
-          ))}
-        </div>
-        {unused[0] && languages.length < 10 && (
-          <Button variant="ghost" className="mt-2" onClick={() => setLanguages([...languages, { code: unused[0]!, level: "CONVERSATIONAL" }])}>
-            + {t("profile.addLanguage")}
-          </Button>
-        )}
-      </fieldset>
+      <LanguagesField value={languages} onChange={setLanguages} />
 
       <Saved mutation={save} />
       <Button type="submit" loading={save.isPending}>

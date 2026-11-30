@@ -35,11 +35,17 @@ interface HostSeed {
   status?: 'APPROVED' | 'PENDING';
   /** A demo portrait from the web app's public/images/hosts. Real hosts upload their own. */
   photo: string;
+  /**
+   * A made-up track record, so a demo profile shows a rating, a response time
+   * and "active now". The first real review replaces the rating with the real one.
+   */
+  demo?: { rating: number; reviews: number; respondsInMinutes: number; activeNow?: boolean };
 }
 
 const HOSTS: HostSeed[] = [
   {
     email: 'aziz@mezbon.local',
+    demo: { rating: 4.92, reviews: 41, respondsInMinutes: 8, activeNow: true },
     photo: '/images/hosts/host-dilshod.webp',
     firstName: 'Aziz',
     lastName: 'Karimov',
@@ -52,6 +58,7 @@ const HOSTS: HostSeed[] = [
   },
   {
     email: 'dilnoza@mezbon.local',
+    demo: { rating: 5, reviews: 27, respondsInMinutes: 12 },
     photo: '/images/hosts/host-aziza.webp',
     firstName: 'Dilnoza',
     lastName: 'Rashidova',
@@ -64,6 +71,7 @@ const HOSTS: HostSeed[] = [
   },
   {
     email: 'jamshid@mezbon.local',
+    demo: { rating: 4.8, reviews: 15, respondsInMinutes: 25, activeNow: true },
     photo: '/images/hosts/host-berdaq.webp',
     firstName: 'Jamshid',
     lastName: 'Toshev',
@@ -76,6 +84,7 @@ const HOSTS: HostSeed[] = [
   },
   {
     email: 'malika@mezbon.local',
+    demo: { rating: 4.67, reviews: 9, respondsInMinutes: 40 },
     photo: '/images/hosts/host-madina.webp',
     firstName: 'Malika',
     lastName: 'Yusupova',
@@ -145,10 +154,19 @@ async function main(): Promise<void> {
       payoutCardToken: 'mock_card_seed',
       payoutCardLast4: String(1000 + i),
     } as const;
+    const demo = host.demo;
+    const record = {
+      ratingAvg: demo?.rating ?? 0,
+      ratingCount: demo?.reviews ?? 0,
+      responseCount: demo ? demo.reviews : 0,
+      responseTotalMinutes: demo ? demo.reviews * demo.respondsInMinutes : 0,
+      // "Active now" normally lasts a few hours; a demo host stays active for a month after each seeding.
+      activeNowUntil: demo?.activeNow ? new Date(now.getTime() + 30 * 24 * 3_600_000) : null,
+    };
 
     await prisma.user.upsert({
       where: { email: host.email },
-      update: { passwordHash, photoUrl: host.photo },
+      update: { passwordHash, photoUrl: host.photo, hostProfile: { update: record } },
       create: {
         email: host.email,
         passwordHash,
@@ -161,7 +179,7 @@ async function main(): Promise<void> {
         phoneVerifiedAt: now,
         photoUrl: host.photo,
         languages: { create: host.languages.map(([code, level]) => ({ code, level })) },
-        hostProfile: { create: profile },
+        hostProfile: { create: { ...profile, ...record } },
       },
     });
   }

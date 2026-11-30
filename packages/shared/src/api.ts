@@ -71,6 +71,8 @@ export interface MeDto {
 }
 
 export interface PublicHostDto extends PublicPersonDto {
+  /** A host works under their full name; a guest is only ever shown by first name. */
+  lastName: string | null;
   languages: LanguageDto[];
   city: string;
   bio: string;

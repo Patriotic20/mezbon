@@ -1,21 +1,23 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck } from "lucide-react";
-import { useParams } from "next/navigation";
+import { ArrowLeft, BadgeCheck, Lock, MapPin, Star } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { HostReviewDto, PublicHostDto } from "@mezbon/shared";
 import { Alert, Avatar, Card, Page, PageLoading, Stars } from "@/components/app-ui";
 import { BookingForm } from "@/components/booking-form";
-import { HostFacts, HostPortrait } from "@/components/host-bits";
+import { ActiveNowBadge, HostPortrait } from "@/components/host-bits";
 import { api } from "@/lib/api";
 import { useErrorText, useFormat } from "@/lib/hooks";
 
 const sectionTitle = "font-display text-xl font-bold tracking-[-0.01em] text-ink";
+const chip = "rounded-full bg-ink/5 px-3.5 py-1.5 text-sm font-semibold text-ink";
 
 export default function HostPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations();
+  const router = useRouter();
   const format = useFormat();
   const errorText = useErrorText();
 
@@ -35,25 +37,56 @@ export default function HostPage() {
 
   return (
     <Page>
+      <button type="button" onClick={() => router.back()} className="mb-5 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden />
+        {t("common.back")}
+      </button>
       <div className="grid gap-8 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-8">
-          <div className="grid gap-6 sm:grid-cols-[minmax(0,18rem)_1fr] sm:items-end">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
+          <div className="grid gap-6 sm:grid-cols-[15rem_1fr] sm:items-center">
+            <div className="relative aspect-square w-60 max-w-full overflow-hidden rounded-3xl">
               <HostPortrait host={h} />
             </div>
-            <div>
-              <p className="text-muted-foreground">{label("cities", h.city)}</p>
-              <h1 className="display mt-1 flex items-center gap-3 text-[clamp(2.5rem,5vw,4.25rem)] text-ink">
-                <span>
-                  {h.firstName}
-                  {h.age !== null && <span className="font-normal text-muted-foreground">, {h.age}</span>}
+            <div className="min-w-0">
+              {h.activeNow ? (
+                <ActiveNowBadge className="mb-3" />
+              ) : (
+                <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-ink/[0.07] px-3 py-1.5 text-xs font-bold text-muted-foreground">
+                  <span className="size-2 rounded-full bg-ink/30" aria-hidden />
+                  {t("hosts.notActiveNow")}
+                </span>
+              )}
+              <h1 className="display text-[clamp(2.5rem,5vw,4.25rem)] text-ink">
+                {h.firstName} {h.lastName}
+              </h1>
+              <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink">
+                {h.age !== null && <span>{t("hosts.age", { age: h.age })}</span>}
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4 shrink-0" aria-hidden />
+                  {label("cities", h.city)}
+                  {t.has(`regions.${h.city}`) && `, ${t(`regions.${h.city}`)}`}
                 </span>
                 {/* Only hosts who passed moderation have a public profile. */}
-                <BadgeCheck className="size-8 shrink-0 text-brand" aria-label={t("hosts.verified")} />
-              </h1>
-              <div className="mt-4">
-                <HostFacts host={h} />
-              </div>
+                <span className="inline-flex items-center gap-1.5">
+                  <BadgeCheck className="size-4 shrink-0 text-brand" aria-hidden />
+                  {t("hosts.verifiedShort")}
+                </span>
+              </p>
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="inline-flex gap-0.5" aria-hidden>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} className={n <= Math.round(h.ratingAvg) ? "size-[18px] fill-sun text-sun" : "size-[18px] fill-ink/10 text-ink/10"} />
+                  ))}
+                </span>
+                {h.ratingCount > 0 && <span className="font-bold tabular-nums text-ink">{h.ratingAvg.toFixed(2)}</span>}
+                <span className="text-muted-foreground">
+                  {h.ratingCount > 0 && "· "}
+                  {t("hosts.reviews", { count: h.ratingCount })}
+                </span>
+              </p>
+              {h.avgResponseMinutes !== null && (
+                <p className="mt-1.5 text-sm text-muted-foreground">{t("hosts.respondsUsually", { minutes: Math.max(1, h.avgResponseMinutes) })}</p>
+              )}
             </div>
           </div>
 
@@ -64,7 +97,7 @@ export default function HostPage() {
               {h.interests.length > 0 && (
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {h.interests.map((interest) => (
-                    <li key={interest} className="rounded-full bg-ink/5 px-3.5 py-1.5 text-sm font-semibold text-ink">
+                    <li key={interest} className={chip}>
                       {interest}
                     </li>
                   ))}
@@ -73,16 +106,31 @@ export default function HostPage() {
             </section>
 
             <section>
-              <h2 className={sectionTitle}>{t("hosts.speaks")}</h2>
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink">
+              <h2 className="font-semibold text-ink">{t("hosts.speaks")}</h2>
+              <ul className="mt-2 flex flex-wrap gap-2">
                 {h.languages.map((l) => (
-                  <li key={l.code}>
-                    {label("languages", l.code)} <span className="text-muted-foreground">· {t(`levels.${l.level}`)}</span>
+                  <li key={l.code} className={chip}>
+                    {label("languages", l.code)} <span className="font-normal text-muted-foreground">· {t(`levels.${l.level}`)}</span>
                   </li>
                 ))}
               </ul>
             </section>
 
+            <section className="rounded-2xl bg-ink/5 px-5 py-4">
+              <h2 className="font-semibold text-ink">{t("hosts.walkTitle")}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("hosts.walkText")}</p>
+            </section>
+
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li className="flex gap-2.5">
+                <Lock className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
+                {t("hosts.phoneNote")}
+              </li>
+              <li className="flex gap-2.5">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
+                {t("hosts.meetingNote")}
+              </li>
+            </ul>
           </Card>
 
           <Card>

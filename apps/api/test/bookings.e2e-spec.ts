@@ -77,11 +77,12 @@ describe('becoming a host', () => {
     expect(found.body.total).toBe(1);
     expect(found.body.price.totalCents).toBe(3000);
 
-    // The public profile carries no surname and no way to reach the host directly.
+    // The public profile carries the host's name, but no way to reach them directly.
     const profile = await t.agent().get(`/hosts/${queue.body[0].id}`).expect(200);
     expect(profile.body.firstName).toBe('Aziz');
     expect(profile.body.age).toBeGreaterThan(20);
-    expect(JSON.stringify(profile.body)).not.toMatch(/Karimov|998901234567|aziz@test/i);
+    expect(profile.body.lastName).toBe('Karimov');
+    expect(JSON.stringify(profile.body)).not.toMatch(/998901234567|aziz@test/i);
   });
 
   it('rejects a duplicate e-mail and a wrong password', async () => {

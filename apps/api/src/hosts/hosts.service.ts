@@ -23,6 +23,7 @@ const MAX_CANDIDATES = 500;
 
 const HOST_SELECT = {
   ...PERSON_SELECT,
+  lastName: true,
   languages: { select: { code: true, level: true }, orderBy: { code: 'asc' } },
   hostProfile: true,
 } satisfies Prisma.UserSelect;
@@ -67,11 +68,12 @@ export class HostsService {
     const p = host.hostProfile;
     return {
       ...toPublicPerson(host, now),
+      lastName: host.lastName,
       languages: host.languages,
       city: p.city,
       bio: p.bio,
       interests: p.interests,
-      ratingAvg: Math.round(p.ratingAvg * 10) / 10,
+      ratingAvg: Math.round(p.ratingAvg * 100) / 100,
       ratingCount: p.ratingCount,
       avgResponseMinutes: p.responseCount > 0 ? Math.round(p.responseTotalMinutes / p.responseCount) : null,
       activeNow: this.isActiveNow(p, now),

@@ -133,12 +133,20 @@
     "activeNow": "Hozir faol",
     "responds": "~{minutes} daqiqada javob beradi",
     "about": "Oʻzi haqida",
-    "speaks": "Gapiradigan tillari",
+    "speaks": "Tillari",
     "reviewsTitle": "Sharhlar",
     "noReviews": "Hozircha sharhlar yoʻq.",
     "verified": "Tekshirilgan mezbon",
     "filters": "Filtrlar",
-    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring."
+    "lead": "Shaharni oʻz koʻzi bilan koʻrsatadigan odamni tanlang va unga soʻrov yuboring.",
+    "age": "{age} yosh",
+    "verifiedShort": "Tekshirilgan",
+    "respondsUsually": "odatda {minutes} daqiqada javob beradi",
+    "walkTitle": "Piyoda sayr",
+    "walkText": "Faqat piyoda, mashina yoʻq. Muzey chiptasi va ovqatni mehmon joyida toʻlaydi, mezbonning kirish chiptasini ham.",
+    "phoneNote": "Telefon raqami soʻrov tasdiqlangandan keyin ochiladi. Ungacha ilova ichidagi chatda yozishasiz.",
+    "meetingNote": "Uchrashuv mehmonxona oldida yoki shahar markazidagi kelishilgan joyda boʻladi.",
+    "notActiveNow": "Hozir faol emas"
   },
   "bookingForm": {
     "title": "Turga soʻrov",
@@ -287,20 +295,31 @@
   },
   "auth": {
     "loginTitle": "Kirish",
-    "registerTitle": "Hisob yaratish",
-    "role": "Men xohlayman",
-    "roleGUEST": "Mezbon topish",
-    "roleHOST": "Mehmon kutish",
+    "registerTitle": "Roʻyxatdan oʻtish",
     "email": "Elektron pochta",
     "password": "Parol",
-    "passwordHint": "Kamida 8 ta belgi.",
     "loginSubmit": "Kirish",
     "registerSubmit": "Roʻyxatdan oʻtish",
     "loginSwitch": "Hali hisobingiz yoʻqmi?",
     "registerSwitch": "Hisobingiz bormi?",
     "required": "Davom etish uchun tizimga kiring.",
     "nativeLanguage": "Ona tili",
-    "otherLanguage": "Qoʻshimcha til (ixtiyoriy)"
+    "otherLanguage": "Qoʻshimcha til (ixtiyoriy)",
+    "guestTitle": "Mehmon",
+    "guestLead": "Shaharni mahalliy odam bilan koʻrmoqchiman",
+    "hostTitle": "Mezbon",
+    "hostLead": "Shahrimni mehmonlarga koʻrsatmoqchiman",
+    "phoneOptional": "Telefon (ixtiyoriy)",
+    "photo": "Rasm",
+    "photoHint": "Yuzingiz aniq koʻrinadigan rasm. JPEG, PNG yoki WebP, 5 MB gacha.",
+    "choosePhoto": "Rasm tanlash",
+    "photoRequired": "Rasm qoʻshing.",
+    "languageRequired": "Kamida bitta til qoʻshing.",
+    "aboutYou": "Oʻzingiz haqida, qiziqishlaringiz",
+    "socials": "Ijtimoiy tarmoqlar (ixtiyoriy)",
+    "create": "Hisob yaratish",
+    "hostNext": "Shundan soʻng toʻlov kartasini qoʻshib, anketani tekshiruvga yuborasiz.",
+    "passwordHint": "Kamida 8 ta belgi."
   },
   "profile": {
     "title": "Profil",
@@ -455,5 +474,10 @@
     "company": "Meezbon",
     "payments": "Toʻlov usullari",
     "escrowNote": "Pul platformada turadi va mezbonga faqat turdan keyin oʻtkaziladi."
+  },
+  "regions": {
+    "samarkand": "Samarqand viloyati",
+    "bukhara": "Buxoro viloyati",
+    "khiva": "Xorazm viloyati"
   }
 }
